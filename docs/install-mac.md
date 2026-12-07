@@ -11,7 +11,7 @@ Follow [the Homebrew installation guide](https://brew.sh/)
 ## 3 - Install required packages
 Install packages required for building projects and installing the Agondev toolchain
 ```
-brew install texinfo zlib wget
+brew install texinfo zlib zstd wget
 ```
 ## 4 - Download the Agondev release package.
 The latest stable release can be downloaded with:
