@@ -1,0 +1,35 @@
+; Shared bridge for binary64 arithmetic. The entry stub saved IY and AF
+; and selected the C kernel in IY. IX is callee-saved by the C ABI.
+    .assume adl=1
+    .section .text
+    .global __agon_dbinary
+__agon_dbinary:
+    push ix
+    ld ix,0
+    add ix,sp
+    push hl
+    ; The magnitude kernels take sign(x) as a third argument. The
+    ; two-argument kernels ignore the same slot.
+    ld a,b
+    rlca
+    and 1
+    ld l,a
+    push hl
+    ld hl,(ix+18)
+    push hl
+    ld hl,(ix+15)
+    push hl
+    ld hl,(ix+12)
+    push hl
+    push bc
+    push de
+    ld hl,(ix-3)
+    push hl
+    call .invoke
+    ld sp,ix
+    pop ix
+    pop af
+    pop iy
+    ret
+.invoke:
+    jp (iy)

@@ -4,36 +4,7 @@
 __ddiv:
     push iy
     push af
-    push bc
-    push de
-    push hl
-    ; First operand is BC:DE:HL. Copy the caller's second operand
-    ; above the saved registers, then push the first in C ABI order.
-    ld iy,0
-    add iy,sp
-    ld hl,(iy+24)
-    push hl
-    ld hl,(iy+21)
-    push hl
-    ld hl,(iy+18)
-    push hl
-    ld hl,(iy+6)
-    push hl
-    ld hl,(iy+3)
-    push hl
-    ld hl,(iy+0)
-    push hl
-    call _f64_div
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop iy
-    ret
+    ld iy,_f64_div
+    jp __agon_dbinary
     .extern _f64_div
+    .extern __agon_dbinary

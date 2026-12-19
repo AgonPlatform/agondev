@@ -40,8 +40,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "internals.h"
 #include "softfloat.h"
 
+/* Boundary exponents only. The eZ80 kernel shares the final rounding
+   step with this path after the subnormal and overflow checks. */
+extern float64_t agon_finish64(bool, int_fast16_t, uint_fast64_t);
+
 float64_t
- softfloat_roundPackToF64( bool sign, int_fast16_t exp, uint_fast64_t sig )
+ agon_range64( bool sign, int_fast16_t exp, uint_fast64_t sig )
 {
     uint_fast8_t roundingMode;
     bool roundNearEven;
@@ -62,7 +66,6 @@ float64_t
                 ? 0x3FF
                 : 0;
     }
-    roundBits = sig & 0x3FF;
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
     if ( 0x7FD <= (uint16_t) exp ) {
@@ -93,25 +96,8 @@ float64_t
     }
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
-    sig = (sig + roundIncrement)>>10;
-    if ( roundBits ) {
-        softfloat_exceptionFlags |= softfloat_flag_inexact;
-#ifdef SOFTFLOAT_ROUND_ODD
-        if ( roundingMode == softfloat_round_odd ) {
-            sig |= 1;
-            goto packReturn;
-        }
-#endif
-    }
-    sig &= ~(uint_fast64_t) (! (roundBits ^ 0x200) & roundNearEven);
-    if ( ! sig ) exp = 0;
-    /*------------------------------------------------------------------------
-    *------------------------------------------------------------------------*/
- packReturn:
-    uiZ = packToF64UI( sign, exp, sig );
+    return agon_finish64(sign, exp, sig);
  uiZ:
     uZ.ui = uiZ;
     return uZ.f;
-
 }
-

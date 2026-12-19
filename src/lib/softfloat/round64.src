@@ -1,0 +1,91 @@
+; Binary64 has ten rounding bits. Discard one full byte and shift the
+; remaining seven bytes twice, then reuse the existing packer.
+    .assume adl=1
+    .section .text
+    .global _softfloat_roundPackToF64
+    .global _agon_finish64
+    .extern _agon_range64
+    .extern _agon_pack64
+    .extern ___fe_cur_env
+_softfloat_roundPackToF64:
+    ld iy,0
+    add iy,sp
+    ld a,(iy+7)
+    cp 7
+    jr c,.round
+    jp nz,_agon_range64
+    ld a,(iy+6)
+    cp 253
+    jp nc,_agon_range64
+    jr .round
+_agon_finish64:
+    ld iy,0
+    add iy,sp
+.round:
+    ld a,(iy+10)
+    and 3
+    or (iy+9)
+    jr z,.shift
+    ld a,(___fe_cur_env)
+    or 0x20
+    ld (___fe_cur_env),a
+    and 3
+    jr nz,.directed
+    ; Nearest, ties to even. Bit 1 is the guard and bit 2 is retained.
+    bit 1,(iy+10)
+    jr z,.shift
+    ld a,(iy+10)
+    and 5
+    or (iy+9)
+    jr z,.shift
+    jr .up
+.directed:
+    ld d,a
+    ld a,(iy+3)
+    and 1
+    xor 3
+    cp d
+    jr nz,.shift
+.up:
+    ; Add one retained unit before the shift. Input bit 63 is clear.
+    ld hl,(iy+10)
+    ld de,4
+    add hl,de
+    ld (iy+10),hl
+    jr nc,.shift
+    ld hl,(iy+13)
+    ld de,1
+    add hl,de
+    ld (iy+13),hl
+    jr nc,.shift
+    inc (iy+16)
+.shift:
+    ld b,2
+.loop:
+    srl (iy+16)
+    rr (iy+15)
+    rr (iy+14)
+    rr (iy+13)
+    rr (iy+12)
+    rr (iy+11)
+    rr (iy+10)
+    djnz .loop
+    ld hl,(iy+10)
+    ld (iy+9),hl
+    ld de,(iy+13)
+    ld (iy+12),de
+    ld a,(iy+16)
+    ld (iy+15),a
+    ld (iy+16),0
+    or a
+    jp nz,_agon_pack64
+    ; A zero significand needs exponent zero, preserving its sign.
+    ld bc,-1
+    add hl,bc
+    jp c,_agon_pack64
+    ex de,hl
+    add hl,bc
+    jp c,_agon_pack64
+    ld (iy+6),a
+    ld (iy+7),a
+    jp _agon_pack64

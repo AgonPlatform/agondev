@@ -1,0 +1,17 @@
+; uint64_t agon_frac64(const uint64_t *bits)
+; Share the operand address used by agon_exp64. Load the low 52 bits
+; directly instead of passing a full-width mask to the integer runtime.
+    .assume adl=1
+    .section .text
+    .global _agon_frac64
+_agon_frac64:
+    ld iy,0
+    add iy,sp
+    ld iy,(iy+3)
+    ld hl,(iy+0)
+    ld de,(iy+3)
+    ld a,(iy+6)
+    and 15
+    ld c,a
+    ld b,0
+    ret

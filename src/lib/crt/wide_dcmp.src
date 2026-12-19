@@ -1,42 +1,96 @@
+; Compare x (BC:DE:HL) to y (stack), preserving the input registers.
+; The saved limbs at IY+0 and the caller's limbs at IY+18 have the
+; same little-endian layout, with one padding byte after each value.
     .assume adl=1
     .section .text
     .global __dcmp
+    .extern ___fe_cur_env
+    .macro checknan base
+    ld a,(iy+\base+7)
+    and 127
+    cp 127
+    jr nz,.finite\@
+    ld a,(iy+\base+6)
+    cp 240
+    jr c,.finite\@
+    jp nz,.nan
+    ld hl,(iy+\base+3)
+    add hl,bc
+    jp c,.nan
+    ld hl,(iy+\base)
+    add hl,bc
+    jp c,.nan
+.finite\@:
+    .endm
 __dcmp:
     push iy
     push af
     push bc
     push de
     push hl
-    push bc
-    push de
-    push hl
-    ; First operand is BC:DE:HL. Copy the caller's second operand
-    ; above the saved registers, then push the first in C ABI order.
     ld iy,0
     add iy,sp
-    ld hl,(iy+33)
-    push hl
-    ld hl,(iy+30)
-    push hl
-    ld hl,(iy+27)
-    push hl
-    ld hl,(iy+6)
-    push hl
+    ld bc,-1
+    checknan 0
+    checknan 18
+    ld a,(iy+7)
+    xor (iy+25)
+    jp m,.opposite
+    ld a,(iy+7)
+    cp (iy+25)
+    jr nz,.order
+    ld a,(iy+6)
+    cp (iy+24)
+    jr nz,.order
     ld hl,(iy+3)
-    push hl
+    ld bc,(iy+21)
+    sbc hl,bc
+    jr nz,.order
     ld hl,(iy+0)
-    push hl
-    call _agon_dcmp
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    pop af
-    ld a,l
+    ld bc,(iy+18)
+    sbc hl,bc
+    jr z,.equal
+.order:
+    sbc a,a
+    xor (iy+7)
+    jp m,.less
+    jr .greater
+.opposite:
+    ; Opposite signs imply unequal values except for the two zeros.
+    ld a,(iy+7)
+    or (iy+25)
+    and 127
+    or (iy+6)
+    or (iy+24)
+    jr nz,.sign
+    ld hl,(iy+0)
+    add hl,bc
+    jr c,.sign
+    ld hl,(iy+3)
+    add hl,bc
+    jr c,.sign
+    ld hl,(iy+18)
+    add hl,bc
+    jr c,.sign
+    ld hl,(iy+21)
+    add hl,bc
+    jr nc,.equal
+.sign:
+    bit 7,(iy+7)
+    jr nz,.less
+.greater:
+    ld a,1
+    jr .flags
+.nan:
+    ld hl,___fe_cur_env
+    set 4,(hl)
+    jr .greater
+.less:
+    ld a,-1
+    jr .flags
+.equal:
+    xor a
+.flags:
     or a
     pop hl
     pop de
@@ -45,4 +99,3 @@ __dcmp:
     ld a,iyh
     pop iy
     ret
-    .extern _agon_dcmp

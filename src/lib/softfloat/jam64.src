@@ -1,0 +1,78 @@
+; Shift the by-value input in its padded stack slots. Fold every byte
+; or bit shifted out into bit 0 before the next shift.
+    .assume adl=1
+    .section .text
+    .global _softfloat_shiftRightJam64
+    .global _softfloat_shortShiftRightJam64
+_softfloat_shiftRightJam64:
+    ld iy,0
+    add iy,sp
+    ld a,(iy+13)
+    or (iy+14)
+    or (iy+15)
+    jp nz,.all
+    jr .distance
+_softfloat_shortShiftRightJam64:
+    ld iy,0
+    add iy,sp
+.distance:
+    ld a,(iy+12)
+    cp 63
+    jp nc,.all
+    ld (iy+11),0
+.bytes:
+    cp 8
+    jr c,.bits
+    sub 8
+    ld b,a
+    ld a,(iy+3)
+    ld hl,(iy+4)
+    ld (iy+3),hl
+    ld hl,(iy+7)
+    ld (iy+6),hl
+    ld hl,(iy+10)
+    ld (iy+9),l
+    ld (iy+10),h
+    or a
+    jr z,.next
+    set 0,(iy+3)
+.next:
+    ld a,b
+    jr .bytes
+.bits:
+    or a
+    jr z,.done
+    ld b,a
+.loop:
+    srl (iy+10)
+    rr (iy+9)
+    rr (iy+8)
+    rr (iy+7)
+    rr (iy+6)
+    rr (iy+5)
+    rr (iy+4)
+    rr (iy+3)
+    jr nc,.more
+    set 0,(iy+3)
+.more:
+    djnz .loop
+.done:
+    ld hl,(iy+3)
+    ld de,(iy+6)
+    ld bc,(iy+9)
+    ret
+.all:
+    ld a,(iy+3)
+    or (iy+4)
+    or (iy+5)
+    or (iy+6)
+    or (iy+7)
+    or (iy+8)
+    or (iy+9)
+    or (iy+10)
+    ld hl,0
+    ld de,0
+    ld bc,0
+    ret z
+    inc hl
+    ret

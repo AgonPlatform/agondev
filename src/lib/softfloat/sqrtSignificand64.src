@@ -1,0 +1,113 @@
+; Shifted 53-bit significand occupies the high end of seven bytes.
+; Consume 28 bit pairs and 26 zero pairs. The resulting integer root
+; has 53 significant bits and one guard bit. Keep twice that root in
+; the local frame so its final alignment needs just a byte offset.
+    .assume adl=1
+    .section .text
+    .global _agon_sqrtSignificand64
+_agon_sqrtSignificand64:
+    push ix
+    ld ix,0
+    add ix,sp
+    lea iy,ix+12
+    ld hl,0
+    push hl
+    push hl
+    push hl
+    ld de,0
+    xor a
+    ld (ix-1),54
+    ld (ix-2),4
+.pair:
+    ; A:DE:HL holds the remainder. The source byte is consumed MSB first.
+    push af
+    ld a,(ix-1)
+    cp 27
+    jr c,.zeros
+    pop af
+    sla (iy+0)
+    adc hl,hl
+    ex de,hl
+    adc hl,hl
+    ex de,hl
+    rla
+    sla (iy+0)
+    adc hl,hl
+    ex de,hl
+    adc hl,hl
+    ex de,hl
+    rla
+    dec (ix-2)
+    jr nz,.trial
+    dec iy
+    ld (ix-2),4
+    jr .trial
+.zeros:
+    pop af
+    add hl,hl
+    ex de,hl
+    adc hl,hl
+    ex de,hl
+    rla
+    add hl,hl
+    ex de,hl
+    adc hl,hl
+    ex de,hl
+    rla
+.trial:
+    ; Trial divisor = 4*partial_root + 1.
+    push hl
+    ld hl,(ix-9)
+    add hl,hl
+    inc l
+    ld (ix-9),hl
+    ld hl,(ix-6)
+    adc hl,hl
+    ld (ix-6),hl
+    rl (ix-3)
+    pop hl
+    or a
+    ld bc,(ix-9)
+    sbc hl,bc
+    ex de,hl
+    ld bc,(ix-6)
+    sbc hl,bc
+    sbc a,(ix-3)
+    jr c,.restore
+    inc (ix-9)
+    ex de,hl
+    jr .next
+.restore:
+    ex de,hl
+    ld bc,(ix-9)
+    add hl,bc
+    ex de,hl
+    ld bc,(ix-6)
+    adc hl,bc
+    adc a,(ix-3)
+    ex de,hl
+    dec (ix-9)
+.next:
+    dec (ix-1)
+    jp nz,.pair
+    ; A nonzero remainder puts the exact result above the truncated root.
+    or a
+    jr nz,.sticky
+    ld bc,-1
+    add hl,bc
+    jr c,.sticky
+    ex de,hl
+    add hl,bc
+    jr nc,.result
+.sticky:
+    ld a,1
+.result:
+    ; The stack slot below the local frame is reserved by PUSH.
+    push hl
+    ld (ix-10),a
+    ld hl,(ix-10)
+    ld de,(ix-7)
+    ld bc,(ix-4)
+    ld sp,ix
+    pop ix
+    ret

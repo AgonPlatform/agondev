@@ -143,7 +143,9 @@ float32_t
    widen it back to a full 64-bit shift. */
 int_fast16_t agon_exp64(const uint64_t *bits) __attribute__((pure));
 #define expF64UI( a ) agon_exp64(&(a))
-#define fracF64UI( a ) ((a) & UINT64_C( 0x000FFFFFFFFFFFFF ))
+bool agon_productSign64(const uint64_t *, const uint64_t *) __attribute__((pure));
+uint64_t agon_frac64(const uint64_t *bits) __attribute__((pure));
+#define fracF64UI( a ) agon_frac64(&(a))
 uint64_t agon_pack64(bool sign, int_fast16_t exp, uint64_t sig);
 #define packToF64UI( sign, exp, sig ) ( __builtin_constant_p(exp) ? \
     ((uint64_t) (((uint_fast64_t) (sign)<<63) + ((uint_fast64_t) (exp)<<52) + (sig))) : \

@@ -21,6 +21,7 @@ can override the firmware path. From the repository root run
 python3 -B tests/precision/run.py
 python3 -B tests/precision/bench.py > precision.csv
 python3 -B tests/precision/bench.py --profile > operators.csv
+python3 -B tests/precision/bench.py --binary64 > binary64.csv
 python3 -B tests/softfloat/run.py
 python3 -B tests/softfloat/compare.py
 ```
@@ -53,3 +54,17 @@ space. Binary64 parsing uses two 480-byte integer buffers. Allow for
 additional call frames on small stacks. Decimal I/O rounds to nearest,
 ties to even, independent of fesetround. Legacy strtof retains its earlier conversion algorithm. Math exception
 flags and errno behavior are not certified for all library functions.
+
+## Binary64 regression testing
+
+Save the reference build's entire release directory under a separate
+directory before rebuilding. Run
+`python3 -B tests/precision/differential.py /path/to/reference` with that
+parent directory. Both builds must use the same binary64 ABI. The test
+compares raw results and exception flags for four rounding modes, including
+special values, arithmetic, comparisons and square roots. The second sweep
+tests four significands at every finite exponent.
+
+The `--binary64` benchmark uses 2,000 iterations per arithmetic operator,
+10,000 comparisons, 500 arithmetic groups, 300 square roots and eight
+mixed math groups per sample. Times include loop and volatile access costs.
