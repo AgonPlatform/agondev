@@ -45,6 +45,9 @@ int compar(const void *a, const void *b) {
 }
 
 int main(int argc, char ** argv) {
+    /* Keep this runtime check before any calls the compiler can treat as unreachable. */
+    assert(argc > 0);
+
     int c;
     char b[1024];
     int8_t  i8;
@@ -349,10 +352,6 @@ int main(int argc, char ** argv) {
  
     /* --- alloca.h --- */
     alloca(0);
-
-    /* --- assert.h --- */
-    //struct __assert_loc *__loc;
-    //__assert_fail_loc(__loc);
 
     /* --- byteswap.h --- */
     bswap_16(0);
@@ -775,9 +774,9 @@ int main(int argc, char ** argv) {
     vdp_audio_set_buffer_repeat_length( 0, 0, 0 );
     vdp_audio_volume_envelope_disable( 0 );
     vdp_audio_volume_envelope_ADSR( 0, 0, 0, 0, 0 );
-    vdp_audio_volume_envelope_multiphase_ADSR( 0 ); // variable length parameters to be send separately
+    vdp_audio_volume_envelope_multiphase_ADSR( 0, 0, 0, 0, NULL );
     vdp_audio_frequency_envelope_disable( 0 );
-    vdp_audio_frequency_envelope_stepped( 0, 0,0,0);
+    vdp_audio_frequency_envelope_stepped( 0, 0, 0, 0, NULL );
     vdp_audio_enable_channel( 0 );
     vdp_audio_disable_channel( 0 );
     vdp_audio_reset_channel( 0 );
