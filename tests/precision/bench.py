@@ -3,6 +3,9 @@ from mathcheck import FUNCTIONS, BINARY, Path, build, execute, tempfile
 import statistics
 import csv
 import sys
+import argparse
+
+OPERATORS = {"add": "+", "sub": "-", "mul": "*", "div": "/"}
 
 
 def measure(kind,group):
@@ -10,6 +13,9 @@ def measure(kind,group):
     if group=='mixed':
         expressions=[n+suffix+('(a,b)' if n in BINARY else '(a)') for n in FUNCTIONS]
         count=8
+    elif group in OPERATORS:
+        expressions=['a'+OPERATORS[group]+'b']
+        count=1000
     elif group=='arithmetic':
         expressions=['a+b','a-b','a*b','a/b']
         count=500
@@ -45,9 +51,14 @@ int main(void) {{
 
 
 if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', action='store_true', help='time each arithmetic operator separately')
+    profile=parser.parse_args().profile
     writer=csv.writer(sys.stdout)
     writer.writerow(['type','workload','iterations','linked_bytes','median_ms','min_ms','max_ms'])
-    for group in ('arithmetic','sqrt','mixed'):
-        for kind in ('float','double','long double'):
+    groups=OPERATORS if profile else ('arithmetic','sqrt','mixed')
+    kinds=('float','double') if profile else ('float','double','long double')
+    for group in groups:
+        for kind in kinds:
             writer.writerow(measure(kind,group))
             sys.stdout.flush()

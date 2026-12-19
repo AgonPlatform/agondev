@@ -40,8 +40,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "internals.h"
 #include "softfloat.h"
 
+/* Only negative exponents and the overflow boundary reach this path.
+   Finish in the same eZ80 rounding kernel after handling the range. */
+extern float32_t agon_finish32(bool, int_fast16_t, uint_fast32_t);
+
 float32_t
- softfloat_roundPackToF32( bool sign, int_fast16_t exp, uint_fast32_t sig )
+ agon_range32( bool sign, int_fast16_t exp, uint_fast32_t sig )
 {
     uint_fast8_t roundingMode;
     bool roundNearEven;
@@ -62,7 +66,6 @@ float32_t
                 ? 0x7F
                 : 0;
     }
-    roundBits = sig & 0x7F;
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
     if ( 0xFD <= (unsigned int) exp ) {
@@ -89,25 +92,8 @@ float32_t
     }
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
-    sig = (sig + roundIncrement)>>7;
-    if ( roundBits ) {
-        softfloat_exceptionFlags |= softfloat_flag_inexact;
-#ifdef SOFTFLOAT_ROUND_ODD
-        if ( roundingMode == softfloat_round_odd ) {
-            sig |= 1;
-            goto packReturn;
-        }
-#endif
-    }
-    sig &= ~(uint_fast32_t) (! (roundBits ^ 0x40) & roundNearEven);
-    if ( ! sig ) exp = 0;
-    /*------------------------------------------------------------------------
-    *------------------------------------------------------------------------*/
- packReturn:
-    uiZ = packToF32UI( sign, exp, sig );
+    return agon_finish32(sign, exp, sig);
  uiZ:
     uZ.ui = uiZ;
     return uZ.f;
-
 }
-

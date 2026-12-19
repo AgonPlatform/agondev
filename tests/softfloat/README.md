@@ -77,3 +77,9 @@ It uses smaller batches than compare.py to make per-edit reruns practical.
 Compare only rows with identical repetition counts. Short timings can be
 sensitive to host scheduling. differential.py requires identical result
 bits and exception flags, including NaNs, for the sampled inputs.
+
+Use `python3 tests/softfloat/bench_helpers.py --binary32` for the focused
+profile of arithmetic, comparison, sqrtf and mixed math. It uses five timed
+samples and a longer comparison loop to reduce timing noise. The differential
+suite includes 9,196 sqrtf results and flags across four rounding modes,
+with inputs from every finite exponent and selected special values.

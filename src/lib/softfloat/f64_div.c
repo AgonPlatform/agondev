@@ -56,9 +56,6 @@ float64_t f64_div( float64_t a, float64_t b )
     bool signZ;
     struct exp16_sig64 normExpSig;
     int_fast16_t expZ;
-    uint32_t recip32, sig32Z, doubleTerm;
-    uint_fast64_t rem;
-    uint32_t q;
     uint_fast64_t sigZ;
     uint_fast64_t uiZ;
     union ui64_f64 uZ;
@@ -115,34 +112,10 @@ float64_t f64_div( float64_t a, float64_t b )
     sigB |= UINT64_C( 0x0010000000000000 );
     if ( sigA < sigB ) {
         --expZ;
-        sigA <<= 11;
-    } else {
-        sigA <<= 10;
+        sigA <<= 1;
     }
-    sigB <<= 11;
-    recip32 = softfloat_approxRecip32_1( sigB>>32 ) - 2;
-    sig32Z = ((uint32_t) (sigA>>32) * (uint_fast64_t) recip32)>>32;
-    doubleTerm = sig32Z<<1;
-    rem =
-        ((sigA - (uint_fast64_t) doubleTerm * (uint32_t) (sigB>>32))<<28)
-            - (uint_fast64_t) doubleTerm * ((uint32_t) sigB>>4);
-    q = (((uint32_t) (rem>>32) * (uint_fast64_t) recip32)>>32) + 4;
-    sigZ = ((uint_fast64_t) sig32Z<<32) + ((uint_fast64_t) q<<4);
-    /*------------------------------------------------------------------------
-    *------------------------------------------------------------------------*/
-    if ( (sigZ & 0x1FF) < 4<<4 ) {
-        q &= ~7;
-        sigZ &= ~(uint_fast64_t) 0x7F;
-        doubleTerm = q<<1;
-        rem =
-            ((rem - (uint_fast64_t) doubleTerm * (uint32_t) (sigB>>32))<<28)
-                - (uint_fast64_t) doubleTerm * ((uint32_t) sigB>>4);
-        if ( rem & UINT64_C( 0x8000000000000000 ) ) {
-            sigZ -= 1<<7;
-        } else {
-            if ( rem ) sigZ |= 1;
-        }
-    }
+    extern uint64_t agon_divSignificands64(uint64_t, uint64_t);
+    sigZ = agon_divSignificands64(sigA, sigB);
     return softfloat_roundPackToF64( signZ, expZ, sigZ );
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/

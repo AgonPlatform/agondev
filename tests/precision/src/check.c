@@ -69,7 +69,13 @@ int main(void) {
     feclearexcept(FE_ALL_EXCEPT);
     CHECK(RAW(one+halfstep)==RAW(one));
     CHECK(fetestexcept(FE_INEXACT));
+    volatile double tiny=0x1p-1074, next=0x1.0000000000001p0;
+    CHECK(RAW(tiny/b)==0);
+    CHECK(RAW(next*next)==0x3ff0000000000002ULL);
     fesetround(FE_UPWARD);
+    CHECK(RAW(tiny/b)==1);
+    CHECK(RAW(next*next)==0x3ff0000000000003ULL);
+    CHECK(RAW(b/a)==0x3fe5555555555556ULL);
     CHECK(RAW(one+halfstep)==0x3ff0000000000001ULL);
     fesetround(FE_DOWNWARD);
     CHECK(RAW(-one-halfstep)==0xbff0000000000001ULL);

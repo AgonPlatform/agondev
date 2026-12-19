@@ -50,8 +50,7 @@ float32_t f32_sqrt( float32_t a )
     uint_fast32_t sigA, uiZ;
     struct exp16_sig32 normExpSig;
     int_fast16_t expZ;
-    uint_fast32_t sigZ, shiftedSigZ;
-    uint32_t negRem;
+    uint_fast32_t sigZ;
     union ui32_f32 uZ;
 
     /*------------------------------------------------------------------------
@@ -88,25 +87,8 @@ float32_t f32_sqrt( float32_t a )
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
     expZ = ((expA - 0x7F)>>1) + 0x7E;
-    expA &= 1;
-    sigA = (sigA | 0x00800000)<<8;
-    sigZ =
-        ((uint_fast64_t) sigA * softfloat_approxRecipSqrt32_1( expA, sigA ))
-            >>32;
-    if ( expA ) sigZ >>= 1;
-    /*------------------------------------------------------------------------
-    *------------------------------------------------------------------------*/
-    sigZ += 2;
-    if ( (sigZ & 0x3F) < 2 ) {
-        shiftedSigZ = sigZ>>2;
-        negRem = shiftedSigZ * shiftedSigZ;
-        sigZ &= ~3;
-        if ( negRem & 0x80000000 ) {
-            sigZ |= 1;
-        } else {
-            if ( negRem ) --sigZ;
-        }
-    }
+    extern uint32_t agon_sqrtSignificand(uint24_t, uint8_t);
+    sigZ = agon_sqrtSignificand(sigA | 0x00800000, expA & 1);
     return softfloat_roundPackToF32( 0, expZ, sigZ );
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/

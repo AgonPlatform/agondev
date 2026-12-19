@@ -1,0 +1,74 @@
+; Divide normalized significands with B <= A < 2B and 2^52 <= B < 2^53.
+; A:DE:HL holds the running remainder, always below 2B at trial time.
+; Reuse the caller's by-value numerator slots for the quotient, starting
+; at bit 8. 55 decisions give the implicit bit at 62 and guard at 9.
+    .assume adl=1
+    .section .text
+    .global _agon_divSignificands64
+_agon_divSignificands64:
+    push ix
+    ld ix,0
+    add ix,sp
+    ld hl,(ix+6)
+    ld de,(ix+9)
+    ld a,(ix+12)
+    ; A sentinel carries out after seven bits in the high byte,
+    ; then after eight bits for each of the six remaining bytes.
+    lea iy,ix+13
+    ld (iy+0),2
+    ld (ix+6),7
+.trial:
+    or a
+    ld bc,(ix+15)
+    sbc hl,bc
+    ex de,hl
+    ld bc,(ix+18)
+    sbc hl,bc
+    sbc a,(ix+21)
+    jr nc,.accept
+    ; Restore in low-to-high order. The quotient bit is zero.
+    ex de,hl
+    ld bc,(ix+15)
+    add hl,bc
+    ex de,hl
+    ld bc,(ix+18)
+    adc hl,bc
+    adc a,(ix+21)
+    or a
+    jr .append
+.accept:
+    scf
+.append:
+    rl (iy+0)
+    jr nc,.double
+    dec (ix+6)
+    jr z,.finish
+    dec iy
+    ld (iy+0),1
+.double:
+    ex de,hl
+    add hl,hl
+    ex de,hl
+    adc hl,hl
+    ex de,hl
+    rla
+    jr .trial
+.finish:
+    ; Adding -1 produces a carry exactly when a limb is nonzero.
+    ld bc,-1
+    add hl,bc
+    jr c,.sticky
+    ex de,hl
+    add hl,bc
+    jr c,.sticky
+    or a
+    jr z,.store
+.sticky:
+    ld a,1
+.store:
+    ld (ix+6),a
+    ld hl,(ix+6)
+    ld de,(ix+9)
+    ld bc,(ix+12)
+    pop ix
+    ret

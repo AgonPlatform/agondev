@@ -1,26 +1,35 @@
 ; Bridge A:BC and E:HL to padded C stack slots. C returns E:HL.
-	.assume adl=1
-	.section .text
-	.global __fsub
+    .assume adl=1
+    .section .text
+    .global __fsub
 __fsub:
-	push iy
-	push hl
-	push de
-	push de
-	push hl
-	ld e,a
-	push de
-	push bc
-	call _f32_sub
-	pop af
-	pop af
-	pop af
-	pop af
-	ld a,e
-	push hl
-	pop bc
-	pop de
-	pop hl
-	pop iy
-	ret
-	.extern _f32_sub
+    push iy
+    push hl
+    push de
+    push de
+    push hl
+    ; Select the magnitude operation from the two original sign bits.
+    ld d,a
+    xor e
+    ld e,d
+    push de
+    push bc
+    jp m,.different
+    call _softfloat_subMagsF32
+    jr .done
+.different:
+    call _softfloat_addMagsF32
+.done:
+    pop af
+    pop af
+    pop af
+    pop af
+    ld a,e
+    push hl
+    pop bc
+    pop de
+    pop hl
+    pop iy
+    ret
+    .extern _softfloat_subMagsF32
+    .extern _softfloat_addMagsF32

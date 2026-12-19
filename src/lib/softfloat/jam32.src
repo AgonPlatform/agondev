@@ -1,0 +1,62 @@
+; Shift right and fold all discarded bits into bit zero. Work in D:E:H:L
+; so the eZ80 rotate instructions can reach all four bytes directly.
+    .assume adl=1
+    .section .text
+    .global _softfloat_shiftRightJam32
+_softfloat_shiftRightJam32:
+    ld iy,0
+    add iy,sp
+    ld hl,(iy+3)
+    ld e,(iy+5)
+    ld d,(iy+6)
+    ld a,(iy+10)
+    or a
+    jr nz,.all
+    ld a,(iy+9)
+    cp 31
+    jr nc,.all
+    ld b,a
+.bytes:
+    cp 8
+    jr c,.bits
+    sub 8
+    ld b,a
+    ld a,l
+    ld l,h
+    ld h,e
+    ld e,d
+    ld d,0
+    or a
+    jr z,.next
+    set 0,l
+.next:
+    ld a,b
+    jr .bytes
+.bits:
+    or a
+    jr z,.result
+.loop:
+    srl d
+    rr e
+    rr h
+    rr l
+    jr nc,.continue
+    set 0,l
+.continue:
+    djnz .loop
+.result:
+    ld (iy+3),hl
+    ld (iy+5),e
+    ld hl,(iy+3)
+    ld e,d
+    ret
+.all:
+    ld a,d
+    or e
+    or h
+    or l
+    ld hl,0
+    ld e,l
+    ret z
+    inc hl
+    ret

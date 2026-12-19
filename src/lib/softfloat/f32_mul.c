@@ -47,14 +47,15 @@ float32_t f32_mul( float32_t a, float32_t b )
     uint_fast32_t uiA;
     bool signA;
     int_fast16_t expA;
-    uint_fast32_t sigA;
+    /* A normalized binary32 significand fits one eZ80 register. */
+    uint24_t sigA;
     union ui32_f32 uB;
     uint_fast32_t uiB;
     bool signB;
     int_fast16_t expB;
-    uint_fast32_t sigB;
+    uint24_t sigB;
     bool signZ;
-    uint_fast32_t magBits;
+    uint24_t magBits;
     struct exp16_sig32 normExpSig;
     int_fast16_t expZ;
     uint_fast32_t sigZ, uiZ;
@@ -66,12 +67,12 @@ float32_t f32_mul( float32_t a, float32_t b )
     uiA = uA.ui;
     signA = signF32UI( uiA );
     expA  = expF32UI( uiA );
-    sigA  = fracF32UI( uiA );
+    sigA  = (uint24_t)uiA & 0x7FFFFF;
     uB.f = b;
     uiB = uB.ui;
     signB = signF32UI( uiB );
     expB  = expF32UI( uiB );
-    sigB  = fracF32UI( uiB );
+    sigB  = (uint24_t)uiB & 0x7FFFFF;
     signZ = signA ^ signB;
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/

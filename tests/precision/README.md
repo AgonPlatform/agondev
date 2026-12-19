@@ -20,6 +20,7 @@ can override the firmware path. From the repository root run
 ```sh
 python3 -B tests/precision/run.py
 python3 -B tests/precision/bench.py > precision.csv
+python3 -B tests/precision/bench.py --profile > operators.csv
 python3 -B tests/softfloat/run.py
 python3 -B tests/softfloat/compare.py
 ```
@@ -27,8 +28,8 @@ python3 -B tests/softfloat/compare.py
 The Python driver uses temporary SD cards and builds fresh executables.
 It checks C and C++ calls, float promotion, 64-bit arithmetic,
 integer conversions, rounding modes, classification, special values,
-formatted output, scanning and parsing. The 256 deterministic finite pairs
-give 1,024 arithmetic checks per build against host binary64. Twelve samples
+formatted output, scanning and parsing. The 561 deterministic finite pairs
+give 2,244 arithmetic checks per build against host binary64. Twelve samples
 also round-trip through decimal text. The math sweep covers 17 functions
 with 32 cases each for each of the three types. A
 difference above three ULP fails the sweep. Host math supplies a sampled

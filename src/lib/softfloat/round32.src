@@ -1,0 +1,84 @@
+; SoftFloat supplies 7 rounding bits and an exponent one below the
+; packed exponent. Range checks stay in C for subnormals and overflow.
+    .assume adl=1
+    .section .text
+    .global _softfloat_roundPackToF32
+    .global _agon_finish32
+    .extern _agon_range32
+    .extern ___fe_cur_env
+_softfloat_roundPackToF32:
+    ld iy,0
+    add iy,sp
+    ld a,(iy+7)
+    or a
+    jp nz,_agon_range32
+    ld a,(iy+6)
+    cp 253
+    jr c,.round
+    jp _agon_range32
+_agon_finish32:
+    ld iy,0
+    add iy,sp
+.round:
+    ; Extract sig >> 7 in E:HL. Carry includes a possible bit 31.
+    ld hl,(iy+10)
+    ld e,0
+    ld a,(iy+9)
+    rlca
+    adc hl,hl
+    rl e
+    and 0xfe
+    jr z,.pack
+    ld d,a
+    ld a,(___fe_cur_env)
+    or 0x20
+    ld (___fe_cur_env),a
+    and 3
+    jr nz,.directed
+    ld a,d
+    cp 0x80
+    jr c,.pack
+    jr nz,.up
+    bit 0,l
+    jr z,.pack
+    jr .up
+.directed:
+    ; Modes 2 and 3 round away from zero for negative and positive
+    ; results respectively. Mode 1 always truncates.
+    ld d,a
+    ld a,(iy+3)
+    and 1
+    xor 3
+    cp d
+    jr nz,.pack
+.up:
+    ld bc,1
+    add hl,bc
+    jr nc,.pack
+    inc e
+.pack:
+    ; A zero significand needs a zero exponent even after cancellation.
+    ld bc,0
+    or a
+    sbc hl,bc
+    jr nz,.nonzero
+    ld a,e
+    or a
+    jr nz,.nonzero
+    ld a,(iy+3)
+    rrca
+    and 128
+    ld e,a
+    ret
+.nonzero:
+    ld a,(iy+3)
+    rrca
+    ld a,(iy+6)
+    rra
+    jr nc,.add
+    ld bc,0x800000
+.add:
+    add hl,bc
+    adc a,e
+    ld e,a
+    ret

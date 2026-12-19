@@ -1,30 +1,84 @@
-; Bridge A:BC and E:HL to padded C stack slots. C returns E:HL.
-	.assume adl=1
-	.section .text
-	.global __fcmp
+; Compare y (E:HL) with x (A:BC). Preserve every input register and
+; return S/Z as for OR of -1, 0 or 1. Keep the existing unordered result.
+    .assume adl=1
+    .section .text
+    .global __fcmp
+    .extern ___fe_cur_env
 __fcmp:
-	push iy
-	push hl
-	push de
-	push bc
-	push af
-	push de
-	push hl
-	ld e,a
-	push de
-	push bc
-	call _agon_fcmp
-	pop af
-	pop af
-	pop af
-	pop af
-	ld a,l
-	or a
-	pop bc
-	ld a,b
-	pop bc
-	pop de
-	pop hl
-	pop iy
-	ret
-	.extern _agon_fcmp
+    push hl
+    push de
+    push bc
+    push af
+    ld d,a
+    ; A NaN has high magnitude byte 127 and low limb > 0x800000.
+    and 127
+    cp 127
+    jr nz,.checkY
+    push hl
+    ld hl,0x800000
+    sbc hl,bc
+    pop hl
+    jr c,.nan
+.checkY:
+    ld a,e
+    and 127
+    cp 127
+    jr nz,.compare
+    push hl
+    push bc
+    ld bc,0x800001
+    or a
+    sbc hl,bc
+    pop bc
+    pop hl
+    jr nc,.nan
+.compare:
+    ld a,e
+    xor d
+    jp m,.opposite
+    jr nz,.high
+    sbc hl,bc
+    jr z,.equal
+    jr .order
+.high:
+    ld a,e
+    cp d
+.order:
+    ; Reverse unsigned magnitude order when both are negative.
+    sbc a,a
+    xor e
+    jp m,.less
+    jr .greater
+.opposite:
+    ld a,e
+    or d
+    and 127
+    jr nz,.sign
+    ; Only +0 and -0 can be equal with opposite signs.
+    sbc hl,bc
+    jr nz,.sign
+    sbc hl,bc
+    jr z,.equal
+.sign:
+    bit 7,e
+    jr nz,.less
+.greater:
+    ld a,1
+    jr .flags
+.nan:
+    ld hl,___fe_cur_env
+    set 4,(hl) ; FE_INVALID
+    jr .greater
+.less:
+    ld a,-1
+    jr .flags
+.equal:
+    xor a
+.flags:
+    or a
+    pop bc
+    ld a,b
+    pop bc
+    pop de
+    pop hl
+    ret

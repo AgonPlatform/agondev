@@ -1,0 +1,90 @@
+; uint32_t agon_sqrtSignificand(uint24_t sig, unsigned char odd)
+; Consume 25 bit pairs of sig << (26 - odd). The integer square root
+; includes the guard bit. Any residual supplies the sticky bit.
+    .assume adl=1
+    .section .text
+    .global _agon_sqrtSignificand
+_agon_sqrtSignificand:
+    ld iy,0
+    add iy,sp
+    ld hl,0
+    ld de,0
+    ld bc,0
+    ld a,(iy+6)
+    ld (iy+6),25
+    or a
+    jr nz,.second
+.pair:
+    ; B:HL is the remainder, C:DE twice the partial root.
+    ld a,(iy+6)
+    cp 13
+    jr c,.zeros
+    push hl
+    ld hl,(iy+3)
+    add hl,hl
+    ld (iy+3),hl
+    pop hl
+    adc hl,hl
+    rl b
+.second:
+    push hl
+    ld hl,(iy+3)
+    add hl,hl
+    ld (iy+3),hl
+    pop hl
+    adc hl,hl
+    rl b
+    jr .trial
+.zeros:
+    add hl,hl
+    rl b
+    add hl,hl
+    rl b
+.trial:
+    ; Trial divisor is 4*root+1. Its low bit was zero before INC.
+    ex de,hl
+    add hl,hl
+    rl c
+    inc l
+    ex de,hl
+    or a
+    sbc hl,de
+    ld a,b
+    sbc a,c
+    jr c,.restore
+    ld b,a
+    inc de
+    jr .next
+.restore:
+    add hl,de
+    dec de
+.next:
+    dec (iy+6)
+    jr nz,.pair
+    ; A 25-bit root has its guard in bit 0. Shift twice-root by
+    ; five for the seven rounding bits expected by roundPackToF32.
+    ld a,b
+    or a
+    jr nz,.sticky
+    push bc
+    ld bc,-1
+    add hl,bc
+    pop bc
+    jr nc,.exact
+.sticky:
+    ld b,1
+.exact:
+    ex de,hl
+    ld a,c
+    ld c,b
+    ld b,5
+.align:
+    add hl,hl
+    rla
+    djnz .align
+    ld e,a
+    ld a,c
+    or a
+    ret z
+    set 0,l
+    ret

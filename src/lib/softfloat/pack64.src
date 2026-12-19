@@ -1,0 +1,24 @@
+; Pack using addition so the implicit bit and any rounding carry
+; increment the exponent, as required by SoftFloat.
+    .assume adl=1
+    .section .text
+    .global _agon_pack64
+_agon_pack64:
+    ld iy,0
+    add iy,sp
+    ld hl,(iy+6)
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    bit 0,(iy+3)
+    jr z,.positive
+    set 7,h
+.positive:
+    ld de,(iy+15)
+    add hl,de
+    ld c,l
+    ld b,h
+    ld de,(iy+12)
+    ld hl,(iy+9)
+    ret

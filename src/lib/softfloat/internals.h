@@ -117,7 +117,10 @@ struct exp8_sig16 softfloat_normSubnormalBF16Sig( uint_fast16_t );
 #define signF32UI( a ) ((bool) ((uint32_t) (a)>>31))
 #define expF32UI( a ) ((int_fast16_t) ((a)>>23) & 0xFF)
 #define fracF32UI( a ) ((a) & 0x007FFFFF)
-#define packToF32UI( sign, exp, sig ) (((uint32_t) (sign)<<31) + ((uint32_t) (exp)<<23) + (sig))
+uint32_t agon_pack32(bool sign, int_fast16_t exp, uint32_t sig);
+#define packToF32UI( sign, exp, sig ) ( __builtin_constant_p(exp) ? \
+    (((uint32_t) (sign)<<31) + ((uint32_t) (exp)<<23) + (sig)) : \
+    agon_pack32((sign), (exp), (sig)) )
 
 #define isNaNF32UI( a ) (((~(a) & 0x7F800000) == 0) && ((a) & 0x007FFFFF))
 
@@ -136,9 +139,15 @@ float32_t
 /*----------------------------------------------------------------------------
 *----------------------------------------------------------------------------*/
 #define signF64UI( a ) ((bool) ((uint64_t) (a)>>63))
-#define expF64UI( a ) ((int_fast16_t) ((a)>>52) & 0x7FF)
+/* Keep the little-endian high-word load out of line so LLVM does not
+   widen it back to a full 64-bit shift. */
+int_fast16_t agon_exp64(const uint64_t *bits) __attribute__((pure));
+#define expF64UI( a ) agon_exp64(&(a))
 #define fracF64UI( a ) ((a) & UINT64_C( 0x000FFFFFFFFFFFFF ))
-#define packToF64UI( sign, exp, sig ) ((uint64_t) (((uint_fast64_t) (sign)<<63) + ((uint_fast64_t) (exp)<<52) + (sig)))
+uint64_t agon_pack64(bool sign, int_fast16_t exp, uint64_t sig);
+#define packToF64UI( sign, exp, sig ) ( __builtin_constant_p(exp) ? \
+    ((uint64_t) (((uint_fast64_t) (sign)<<63) + ((uint_fast64_t) (exp)<<52) + (sig))) : \
+    agon_pack64((sign), (exp), (sig)) )
 
 #define isNaNF64UI( a ) (((~(a) & UINT64_C( 0x7FF0000000000000 )) == 0) && ((a) & UINT64_C( 0x000FFFFFFFFFFFFF )))
 

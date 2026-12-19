@@ -57,8 +57,13 @@ def vectors():
     def operand():
         bits=rng.randrange(1,0x7ff0000000000000) | rng.getrandbits(1)<<63
         return struct.unpack('>d',bits.to_bytes(8,'big'))[0]
-    for _ in range(256):
-        a,b=operand(),operand()
+    pairs=[(operand(),operand()) for _ in range(256)]
+    # Dense products, cancellation, exponent boundaries and exact quotients.
+    edge=[2.0**-1074, 2.0**-1022, 1.0-2.0**-53, 1.0, 1.0+2.0**-52,
+          2.0-2.0**-52, float.fromhex('0x1.fffffffffffffp1023')]
+    pairs.extend((x,y) for x in edge for y in edge)
+    pairs.extend((rng.uniform(1,2),rng.uniform(1,2)) for _ in range(256))
+    for a,b in pairs:
         yield '{'+','.join(f'0x{raw(z):016x}ULL' for z in (a,b,a+b,a-b,a*b,a/b))+'}'
 
 

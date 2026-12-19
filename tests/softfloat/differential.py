@@ -104,3 +104,33 @@ int main(void) {
         if len(new)!=48 or old!=new:
             raise SystemExit(f"Trig mismatch {x:08x}\n{old}\n{new}")
     print(f"{len(after)} large angles matched for sin, cos, tan and flags")
+
+    # Sample every finite exponent, including both ends of each binade.
+    rng = random.Random(384)
+    roots = [x for x,y in pairs]
+    roots.extend((exp<<23)|m for exp in range(255)
+                 for m in (0,1,0x7ffffe,0x7fffff,rng.getrandbits(23)))
+    table = ",".join(f"0x{x:08x}UL" for x in roots)
+    sqrt = code[:code.index("int main")] + "static const unsigned long roots[]={" + table + """};
+int main(void) {
+    for (int i=0;i<sizeof roots/sizeof roots[0];i++) {
+        a=(Bits){.u=roots[i]}.f;
+        for (int mode=0;mode<4;mode++) {
+            fesetround(mode);
+            putchar('@');
+            TEST(sqrtf(a));
+            putchar(10);
+        }
+    }
+    puts("DONE");
+    return 0;
+}
+"""
+    before=run(args.baseline.resolve(),sqrt)
+    after=run(ROOT,sqrt)
+    if len(before)!=4*len(roots) or len(before)!=len(after):
+        raise SystemExit("Incomplete sqrtf output")
+    for i,(old,new) in enumerate(zip(before,after)):
+        if len(new)!=16 or old!=new:
+            raise SystemExit(f"sqrtf mismatch {roots[i//4]:08x} mode {i%4} {old} {new}")
+    print(f"{len(after)} sqrtf results and flags matched")

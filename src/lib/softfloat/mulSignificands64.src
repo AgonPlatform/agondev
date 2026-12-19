@@ -1,0 +1,59 @@
+; Seven-byte schoolbook product. Each column sums at most
+; 255*255 + 255 + 255 = 65535, so H is the complete carry.
+    .assume adl=1
+    .section .text
+    .global _agon_mulSignificands64
+    .extern __frameset0
+    .macro column offset
+    ld d,(ix+6+\offset)
+    ld e,(iy+30)
+    mlt de
+    add hl,de
+    ld c,(iy+\offset)
+    add hl,bc
+    ld (iy+\offset),l
+    ld l,h
+    ld h,0
+    .endm
+_agon_mulSignificands64:
+    call __frameset0
+    ld hl,0
+    push hl
+    push hl
+    push hl
+    push hl
+    push hl
+    lea iy,ix-15
+    ld bc,0
+    ld de,0
+    ld a,7
+.row:
+    ld l,0
+    column 0
+    column 1
+    column 2
+    column 3
+    column 4
+    column 5
+    column 6
+    ld (iy+7),l
+    inc iy
+    dec a
+    jp nz,.row
+    ; Jam the discarded low 48 bits into the returned low bit.
+    ld bc,-1
+    ld hl,(ix-15)
+    add hl,bc
+    jr c,.sticky
+    ld hl,(ix-12)
+    add hl,bc
+    jr nc,.result
+.sticky:
+    set 0,(ix-9)
+.result:
+    ld hl,(ix-9)
+    ld de,(ix-6)
+    ld bc,(ix-3)
+    ld sp,ix
+    pop ix
+    ret

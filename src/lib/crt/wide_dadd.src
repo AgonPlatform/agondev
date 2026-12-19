@@ -11,6 +11,15 @@ __dadd:
     ; above the saved registers, then push the first in C ABI order.
     ld iy,0
     add iy,sp
+    ; Third argument is the first sign. B and (iy+25) contain
+    ; the operands' high bytes. Loads and pushes preserve S.
+    ld a,b
+    rlca
+    and 1
+    ld l,a
+    push hl
+    ld a,b
+    xor (iy+25)
     ld hl,(iy+24)
     push hl
     ld hl,(iy+21)
@@ -23,7 +32,13 @@ __dadd:
     push hl
     ld hl,(iy+0)
     push hl
-    call _f64_add
+    jp m,.different
+    call _softfloat_addMagsF64
+    jr .done
+.different:
+    call _softfloat_subMagsF64
+.done:
+    pop af
     pop af
     pop af
     pop af
@@ -36,4 +51,5 @@ __dadd:
     pop af
     pop iy
     ret
-    .extern _f64_add
+    .extern _softfloat_addMagsF64
+    .extern _softfloat_subMagsF64
