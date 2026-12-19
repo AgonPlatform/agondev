@@ -166,3 +166,17 @@ The compiled library must be manually copied to another project's lib directory 
 ## Known limits
 - My LLVM fork (https://github.com/envenomator/llvm-project) it set up to never output the special 'JQ' meta mnemonic, that a back-end assembler can translate to either 'JR' or 'JP' depending on the distance. Any potential 'JQ' emits are always translated to 'JP', as the GNU Assembler doesn't support 'JQ'. I haven't seen any 'JQ' being emitted in any of my test; it may be that it's behaviour has changed somewhere in the past, however I'd like to make sure it never poses a problem with a GNU Assembler back-end. I do see that the LLVM compiler emits both 'JR' and 'JP' mnemonics where appropriate.
 
+
+## Licenses and notices
+
+Agondev's own code is licensed under the GNU Lesser General Public License v3.0 (LGPLv3). Bundled tools and third-party code retain their own licenses. The notices below are in [release/](release/) in the source tree and at the top level of the unpacked toolchain.
+
+| Component | License or notice |
+| --- | --- |
+| Agondev code, including its contributions to `libagon.a` | [LGPLv3](release/LICENSE.txt) and the [GPLv3 terms it incorporates](release/COPYING.txt) |
+| `ez80-none-elf-clang` compiler, including the LLVM code generator | [Clang](release/Clang-LICENSE.txt) and [LLVM](release/LLVM-LICENSE.txt) — Apache 2.0 with LLVM exceptions and legacy University of Illinois/NCSA notices |
+| GNU Binutils, including the assembler (`as`), linker (`ld`), archiver (`ar`) and profiler (`gprof`) | [GPLv3](release/COPYING.txt) or later. The profiler also includes code covered by the [gprof BSD notices](release/gprof-LICENSE.txt). |
+| `agondev-config` path handling and executable discovery | [MIT notices for cwalk and whereami](release/agondev-config-LICENSE.txt) |
+| Berkeley SoftFloat floating-point routines in `libagon.a` | [BSD 3-Clause](release/SoftFloat-LICENSE.txt) |
+| Single-precision math routines derived from fdlibm via Newlib in `libagon.a` | [Sun Microsystems permission notice](release/fdlibm-LICENSE.txt) |
+| nanoprintf formatted output in `libagon.a` | [Zero-Clause BSD (0BSD) or the Unlicense](release/nanoprintf-LICENSE.txt) |
