@@ -46,7 +46,7 @@ RELEASE := agondev-$(OS_NAME)_$(ARCH).tar.gz
 all: $(RELEASE)
 	@echo [ Done ]
 
-$(RELEASE): $(RELEASE_DIR) $(LIBAGON)
+$(RELEASE): $(RELEASE_DIR) $(LIBAGON) | check-libagon
 	@$(RM) -r $(TAR_DIR)
 	@mkdir -p $(TAR_DIR)
 	@cp -R $(RELEASE_DIR)/* $(TAR_DIR)/
@@ -83,8 +83,23 @@ clean:
 	@$(RM) -rf $(RELEASE_LIB_DIR)
 
 
-.PHONY: libraries
-libraries: $(LIBAGON)
+.PHONY: libraries check-libagon
+libraries: check-libagon
+
+# Force every archive member into a real application link, even on incremental builds.
+CHECK_MAIN := $(BUILD_DIR)/check-libagon/main.o
+CHECK_SCRIPT := $(RELEASE_DIR)/config/linker.conf
+$(CHECK_MAIN): tests/check-libagon/main.c Makefile $(TOOL_DIR)/$(EZ80ARCH)-clang.cfg
+	@mkdir -p $(@D)
+	$(CC) $(CCFLAGS) -c $< -o $@
+
+check-libagon: $(LIBAGON) $(CHECK_MAIN) $(CHECK_SCRIPT)
+	@echo [ Checking all libagon.a members ]
+	$(TOOL_DIR)/$(EZ80ARCH)-ld --no-gc-sections --no-undefined \
+	    -defsym=RAM_START=0x040000 -defsym=RAM_SIZE=0x070000 \
+	    -defsym=STACKTOP=0x0B0000 -defsym=_has_exit_handler=0 \
+	    -T $(CHECK_SCRIPT) --oformat binary -o $(BUILD_DIR)/check-libagon/test.bin \
+	    $(CHECK_MAIN) --whole-archive $(LIBAGON) --no-whole-archive
 
 $(OBJS): Makefile $(TOOL_DIR)/ez80-none-elf-clang.cfg $(wildcard $(SRC_DIR)/softfloat/*.h $(SRC_DIR)/math64/*.h $(SRC_DIR)/libm/*.h $(RELEASE_INC_DIR)/*.h)
 $(BUILD_DIR)/libc/nanoprintf.o: $(SRC_DIR)/libc/nanoprintf.h $(SRC_DIR)/libc/format_float.h
