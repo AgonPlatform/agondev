@@ -1,38 +1,43 @@
-; (c) Copyright 2007-2008 Zilog, Inc.
-;   char *strncat(char *s1,char *s2,size_t n)
-
-	.assume 	ADL=1
+	.assume	adl=1
 
 	.section	.text
+
 	.global	_strncat
+	.type	_strncat, @function
+
 _strncat:
-	ld		iy,	0
-	add		iy,	sp
+	ld	iy, 0
+	lea	bc, iy + 0
+	add	iy, sp
+	xor	a, a
+	ld	hl, (iy + 3)	; dst
+	cpir
+	dec	hl
+	push	hl		; dst + strlen(dst)
 
-	ld		hl,	(iy+3)
-	xor		a,	a
-_loop1:
-	cpi
-	jr		nz,	_loop1
-	dec		hl				;hl = s1+strlen(s1)
-
-	ld		bc,	(iy+9)		;bc = n
-	ld		a,	(iy+11)
-	or		a,	c
-	or		a,	b
-	jr		z,	_done		;n==0 ? return(s1)
-
-	ld		de,	(iy+6)
-	ex		de,	hl			;hl=s2 | de = s1+strlen(s1)
-	xor		a,	a
-_loop2:
-	cp		a,	(hl)
-	jr		z,	_fillzero
-	ldi
-	jp		pe,	_loop2
-
-_fillzero:
-	ld		(de),	a
-_done:
-	ld		hl,	(iy+3)
+	; inlined strnlen
+	ld	bc, (iy + 9)	; max_size
+	sbc	hl, hl
+	sbc	hl, bc
+	jr	z, .L.zero_size
+	add	hl, bc
+	ld	de, (iy + 6)	; src
+	sbc	hl, de
+	ex	de, hl
+	cpir
+	jr	z, .L.finish_strnlen
+	inc	hl
+.L.finish_strnlen:
+	xor	a, a
+	adc	hl, de
+.L.zero_size:
+	pop	de		; dst + strlen(dst)
+	jr	z, .L.no_room
+	push	hl
+	pop	bc
+	ld	hl, (iy + 6)	; src
+	ldir
+	ld	(de), a		; nul terminate
+.L.no_room:
+	ld	hl, (iy + 3)
 	ret

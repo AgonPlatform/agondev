@@ -25,5 +25,7 @@ int fscanf( FILE *fp, const char *fmt,...)
   va_list ap;
 
   va_start(ap,fmt);
-  return _u_scan( fp, (void *)NULL, fmt, ap );
+  int count = _u_scan(fp, NULL, fmt, ap);
+  va_end(ap);
+  return count;
 }

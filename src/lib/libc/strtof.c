@@ -1,120 +1,117 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C)1987-2008 by				*/
-/*		            Zilog, Inc.           			*/
-/*									*/
-/*		        San Jose, California     			*/
-/*									*/
-/************************************************************************/
 #include <stdlib.h>
 #include <ctype.h>
-#include <stdio.h>
-#include <limits.h>
-#include <stddef.h>
-#include <math.h>
 #include <errno.h>
+#include <math.h>
+#include <string.h>
 
-/*************************************************
-*
-* strtod - string to double conversion
-*
-* Inputs:
-*	str - pointer to the character string
-*	endptr - pointer to pointer to char to
-*		 put address of first char past
-*		 the end of the string -- or NULL
-* Returns:
-*	the value of the number
-*
-*************************************************/
-float strtof(const char *__restrict nptr,
-             char **__restrict endptr)
-{
-  union
-  {
-    float d;
-    unsigned short s[2];
-  }val;
-  int frac = 0;
-  int exp = 0;
-  signed char sign = 1;
-  signed char exp_sign = 1;
-  char *str = (char*)nptr;
-
-  while (isspace(*str))
-    ++str;
-
-  if (*str == '-') {
-    sign = -1;
-    ++str;
-  }
-  else if (*str == '+')
-    ++str;
-
-  val.d = 0;
-  while (*str >= '0' && *str <= '9') {
-    val.d = val.d * 10 + (*str - '0');
-    ++str;
-  }
-
-  if (*str == '.') {
-    ++str;
-    while (*str >= '0' && *str <= '9') {
-      val.d = val.d * 10 + (*str - '0');
-      ++frac;
-      ++str;
-    }
-  }
-
-  if (*str == 'e' || *str == 'E') {
-    ++str;
-    if (*str == '-') {
-      exp_sign = -1;
-      ++str;
-    }
-    else if (*str == '+') {
-      exp_sign = 1;
-      ++str;
-    }
-    while (*str >= '0' && *str <= '9') {
-     exp = exp * 10 + (*str - '0');
-      ++str;
-    }
-  }
-
-  if (endptr)
-    *endptr = (char*)str;
-
-  if (exp_sign < 0 )
-     exp = -exp;
-  exp -= frac;
-  if (val.d != 0)
-  {
-    while (exp > 0 )
-    {
-       val.d  *= 10.0;
-       if (val.s[1] == 0x7f80)
-       {
-         errno = ERANGE;
-         val.d = HUGE_VAL;
-         break;
-       }
-       --exp;
-    }
-    while (exp < 0 )
-    {
-       val.d  *= .1;
-       if (val.s[1] == 0)
-       {
-         errno = ERANGE;
-         break;
-       }
-       ++exp;
-    }
-    if (sign < 0 )
-       val.s[1] |= 0x8000;
-  }
-  return val.d;
+static int digit(unsigned char c) {
+    if (isdigit(c))
+        return c - '0';
+    c = tolower(c);
+    return c >= 'a' && c <= 'f' ? c - 'a' + 10 : 16;
 }
-
+static int prefix(const char *p, const char *word) {
+    while (*word)
+        if ((*p++ | 32) != *word++)
+            return 0;
+    return 1;
+}
+float strtof(const char *start, char **end) {
+    const char *p = start;
+    if (end)
+        *end = (char *)start;
+    while (isspace((unsigned char)*p))
+        p++;
+    int neg = *p == '-';
+    if (neg || *p == '+')
+        p++;
+    float result = 0;
+    if (prefix(p, "inf")) {
+        p += 3;
+        if (prefix(p, "inity"))
+            p += 5;
+        result = INFINITY;
+    } else if (prefix(p, "nan")) {
+        p += 3;
+        if (*p == '(') {
+            const char *q = p + 1;
+            while (isalnum((unsigned char)*q) || *q == '_')
+                q++;
+            if (*q == ')')
+                p = q + 1;
+        }
+        result = NAN;
+    } else {
+        int hex = p[0] == '0' && (p[1] == 'x' || p[1] == 'X') &&
+                  (digit(p[2]) < 16 || (p[2] == '.' && digit(p[3]) < 16));
+        if (hex)
+            p += 2;
+        int base = hex ? 16 : 10, point = 0, any = 0;
+        long scale = 0;
+        unsigned long mant = 0;
+        for (;; p++) {
+            if (*p == '.' && !point) {
+                point = 1;
+                continue;
+            }
+            int d = digit(*p);
+            if (d >= base)
+                break;
+            any = 1;
+            scale -= point;
+            if (mant < 0x1000000UL)
+                mant = mant * base + d;
+            else
+                scale++;
+        }
+        if (!any)
+            return 0;
+        if (hex)
+            scale *= 4;
+        if (tolower((unsigned char)*p) == (hex ? 'p' : 'e')) {
+            const char *q = p + 1;
+            int minus = *q == '-';
+            if (minus || *q == '+')
+                q++;
+            if (isdigit((unsigned char)*q)) {
+                long e = 0;
+                do {
+                    if (e < 100000000L)
+                        e = e * 10 + (*q - '0');
+                    q++;
+                } while (isdigit((unsigned char)*q));
+                scale += minus ? -e : e;
+                p = q;
+            }
+        }
+        result = (float)mant;
+        if (mant) {
+            if (hex)
+                result = ldexpf(result, scale > 256 ? 256 : scale < -256 ? -256 : (int)scale);
+            else {
+                while (scale >= 8 && result < INFINITY) {
+                    result *= 1e8f;
+                    scale -= 8;
+                }
+                while (scale <= -8 && result != 0) {
+                    result /= 1e8f;
+                    scale += 8;
+                }
+                while (scale > 0 && result < INFINITY) {
+                    result *= 10;
+                    scale--;
+                }
+                while (scale < 0 && result != 0) {
+                    result /= 10;
+                    scale++;
+                }
+            }
+            if (result == INFINITY || result < 0x1p-126f)
+                errno = ERANGE;
+        }
+    }
+    if (end)
+        *end = (char *)p;
+    return neg ? -result : result;
+}
 double strtod(const char *, char **) __attribute__((alias("strtof")));

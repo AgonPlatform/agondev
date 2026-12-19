@@ -1,0 +1,24 @@
+	.assume	adl=1
+
+	.section	.text
+	.global	_atof
+	.type	_atof, @function
+	.global	_atoff
+	.type	_atoff, @function
+
+_atof:
+_atoff:
+	pop	hl
+	pop	bc
+	push	bc
+	push	hl
+	or	a,a
+	sbc	hl,hl
+	push	hl
+	push	bc
+	call	_strtod
+	pop	bc
+	pop	bc
+	ret
+
+	.extern	_strtod
