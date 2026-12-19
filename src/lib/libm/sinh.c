@@ -1,81 +1,58 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C)1987-2008 by				*/
-/*		            Zilog, Inc.           			*/
-/*									*/
-/*		        San Jose, California     			*/
-/*									*/
-/************************************************************************/
+/* ef_sinh.c -- float version of e_sinh.c.
+ * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+ */
+
 /*
-	sinh(arg) returns the hyperbolic sine of its floating-
-	point argument.
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
 
-	The exponential function is called for arguments
-	greater in magnitude than 0.5.
+#include "fdlibm.h"
 
-	A series is used for arguments smaller in magnitude than 0.5.
-	The coefficients are #2029 from Hart & Cheney. (20.36D)
+static const float one = 1.0, shuge = 1.0e37;
 
-	cosh(arg) is computed from the exponential function for
-	all arguments.
-*/
-
-#include <math.h>
-
-#define p0  -0.630767364049772e+6
-#define p1  -0.899127202203951e+5
-#define p2  -0.289421135598956e+4
-#define p3  -0.263056321339750e+2
-#define q0  -0.630767364049772e+6
-#define q1  0.152151737879002e+5
-#define q2  -0.173678953558234e+3
-
-double sinh(double arg)
+        float sinhf(float x)
 {
-	double temp, argsq;
-	register int sign;
+        float t,w,h;
+        int32_t ix,jx;
 
-	sign = 1;
-	if(arg < 0) {
-		arg = - arg;
-		sign = -1;
-	}
+        GET_FLOAT_WORD(jx,x);
+        ix = jx&0x7fffffffL;
 
-	if(arg > 21.) {
-		temp = exp(arg)/2;
-		if (sign>0)
-			return(temp);
-		else
-			return(-temp);
-	}
+    /* x is INF or NaN */
+        if(!FLT_UWORD_IS_FINITE(ix)) return x+x;
 
-	if(arg > 0.5) {
-		return(sign*(exp(arg) - exp(-arg))/2);
-	}
+        h = 0.5;
+        if (jx<0) h = -h;
+    /* |x| in [0,22], return sign(x)*0.5*(E+E/(E+1))) */
+        if (ix < 0x41b00000L) {		/* |x|<22 */
+            if (ix<0x31800000L) 		/* |x|<2**-28 */
+                if(shuge+x>one) return x;/* sinh(tiny) = tiny with inexact */
+            t = expm1f(fabsf(x));
+            if(ix<0x3f800000L) return h*((float)2.0*t-t*t/(t+one));
+            return h*(t+t/(t+one));
+        }
 
-	argsq = arg*arg;
-	temp = (((p3*argsq+p2)*argsq+p1)*argsq+p0)*arg;
-	temp /= (((argsq+q2)*argsq+q1)*argsq+q0);
-	return(sign*temp);
+    /* |x| in [22, log(maxdouble)] return 0.5*exp(|x|) */
+        if (ix<=FLT_UWORD_LOG_MAX)  return h*expf(fabsf(x));
+
+    /* |x| in [log(maxdouble), overflowthresold] */
+        if (ix<=FLT_UWORD_LOG_2MAX) {
+            w = expf((float)0.5*fabsf(x));
+            t = h*w;
+            return t*w;
+        }
+
+    /* |x| > overflowthresold, sinh(x) overflow */
+        return x*shuge;
 }
 
-float sinhf(float) __attribute__((alias("sinh")));
-
-double cosh(double arg)
-{
-    double val;
-
-	if(arg < 0)
-		arg = - arg;
-	if(arg > 21.) {
-		return(exp(arg)/2);
-	}
-
-	val = exp(arg);
-	val += exp(-arg);
-	val /= 2;
-	return(val);
-//	return((exp(arg) + exp(-arg))/2);
-}
-
-float coshf(float) __attribute__((alias("cosh")));
+#ifndef AGON_WIDE
+double sinh(double) __attribute__((alias("sinhf")));
+#endif

@@ -1,51 +1,91 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C) 2000-2008 Zilog, Inc.		*/
-/*									*/
-/************************************************************************/
+/* ef_exp.c -- float version of e_exp.c.
+ * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+ */
+
 /*
-	exp returns the exponential function of its
-	floating-point argument.
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
 
-	The coefficients are #1069 from Hart and Cheney. (22.35D)
-*/
+#include "fdlibm.h"
 
-#include <errno.h>
-#include <math.h>
 
-#define	p0	0.20803843466947e7
-#define	p1	0.30286971697440e5
-#define	p2	0.60614853300611e2
-#define	q0	0.60027203602388e7
-#define	q1	0.32772515180829e6
-#define	q2	0.17492876890931e4
-#define	log2e	1.44269504088896
-#define	sqrt2	1.41421356237310
-#define	maxf	10000
+static const float
+one	= 1.0,
+halF[2]	= {0.5,-0.5,},
+huge	= 1.0e+30,
+twom100 = 7.8886090522e-31,      /* 2**-100=0x0d800000L */
+ln2HI[2]   ={ 6.9313812256e-01,		/* 0x3f317180L */
+             -6.9313812256e-01,},	/* 0xbf317180L */
+ln2LO[2]   ={ 9.0580006145e-06,  	/* 0x3717f7d1L */
+             -9.0580006145e-06,},	/* 0xb717f7d1L */
+invln2 =  1.4426950216e+00, 		/* 0x3fb8aa3bL */
+P1   =  1.6666667163e-01, /* 0x3e2aaaabL */
+P2   = -2.7777778450e-03, /* 0xbb360b61L */
+P3   =  6.6137559770e-05, /* 0x388ab355L */
+P4   = -1.6533901999e-06, /* 0xb5ddea0eL */
+P5   =  4.1381369442e-08; /* 0x3331bb4cL */
 
-double exp(double arg)
+        float expf(float x)	/* default IEEE double exp */
 {
-	double fraction;
-	double temp1, temp2, xsq;
-	int ent;
+        float y,hi,lo,c,t;
+        int32_t k = 0,xsb,sx;
+        uint32_t hx;
 
-	if ( arg == 0.0 ){
-		return 1.0;
-	}
-	if ( arg < -maxf ){
-		return 0.0;
-	}
-	if ( arg > maxf ){
-		errno = ERANGE;
-		return HUGE_VAL ;
-	}
-	arg *= log2e;
-	ent = floor( arg );
-	fraction = arg - ent - 0.5;
-	xsq = fraction * fraction;
-	temp1 = ((p2 * xsq + p1) * xsq + p0) * fraction;
-	temp2 = ((1.0 * xsq + q2) * xsq + q1) * xsq + q0;
-	return ldexp( sqrt2 * (temp2+temp1) / (temp2-temp1), ent );
+        GET_FLOAT_WORD(sx,x);
+        xsb = (sx>>31)&1;		/* sign bit of x */
+        hx = sx & 0x7fffffffL;		/* high word of |x| */
+
+    /* filter out non-finite argument */
+        if(FLT_UWORD_IS_NAN(hx))
+            return x+x;	 	/* NaN */
+        if(FLT_UWORD_IS_INFINITE(hx))
+            return (xsb==0)? x:0.0;		/* exp(+-inf)={inf,0} */
+        if(sx > FLT_UWORD_LOG_MAX)
+            return __math_oflowf(0); /* overflow */
+        if(sx < 0 && hx > FLT_UWORD_LOG_MIN)
+            return __math_uflowf(0); /* underflow */
+
+    /* argument reduction */
+        if(hx > 0x3eb17218L) {		/* if  |x| > 0.5 ln2 */
+            if(hx < 0x3F851592L) {	/* and |x| < 1.5 ln2 */
+                hi = x-ln2HI[xsb]; lo=ln2LO[xsb]; k = 1-xsb-xsb;
+            } else {
+                k  = invln2*x+halF[xsb];
+                t  = k;
+                hi = x - t*ln2HI[0];	/* t*ln2HI is exact here */
+                lo = t*ln2LO[0];
+            }
+            x  = hi - lo;
+        }
+        else if(hx < 0x34000000L)  {	/* when |x|<2**-23 */
+            if(huge+x>one) return one+x;/* trigger inexact */
+        }
+
+    /* x is now in primary range */
+        t  = x*x;
+        c  = x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))));
+        if(k==0) 	return one-((x*c)/(c-(float)2.0)-x);
+        else 		y = one-((lo-(x*c)/((float)2.0-c))-hi);
+        if(k >= -125) {
+            uint32_t hy;
+            GET_FLOAT_WORD(hy,y);
+            SET_FLOAT_WORD(y,hy+((uint32_t)k << 23));	/* add k to y's exponent */
+            return y;
+        } else {
+            uint32_t hy;
+            GET_FLOAT_WORD(hy,y);
+            SET_FLOAT_WORD(y,hy+((uint32_t)(k+100)<<23));	/* add k to y's exponent */
+            return y*twom100;
+        }
 }
 
-float expf(float) __attribute__((alias("exp")));
+#ifndef AGON_WIDE
+double exp(double) __attribute__((alias("expf")));
+#endif

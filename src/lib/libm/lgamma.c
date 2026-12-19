@@ -31,7 +31,9 @@ float lgammaf(float x) { /* the natural logarithm of the Gamma function. */
                 + (B12 / (12 * 11))) * w + (B10 / (10 *  9))) * w
                 + (B8  / ( 8 *  7))) * w + (B6  / ( 6 *  5))) * w
                 + (B4  / ( 4 *  3))) * w + (B2  / ( 2 *  1))) / x
-                + 0.5 * M_LOG_2M_PI - log(v) - x + (x - 0.5) * log(x);
+                + 0.5 * M_LOG_2M_PI - logf(v) - x + (x - 0.5) * logf(x);
 }
 
+#ifndef AGON_WIDE
 double lgamma(double) __attribute__((alias("lgammaf")));
+#endif

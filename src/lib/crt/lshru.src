@@ -1,23 +1,57 @@
-	.assume	adl=1
+    .assume adl=1
+    .section .text
+    .global __lshru
+    .extern __lshrs.hijack_lshru
 
-	.section	.text
-	.global	__lshru
-
+; Logical shift A:BC by L, preserving HL. Binary32 exponent extraction
+; and rounding use 23 and 7 respectively. Both are byte boundaries
+; minus one, so a single left shift supplies the missing bit.
 __lshru:
-; Suboptimal for large shift amounts
-; CC: .if C!=0: C*(15*r(PC)+3*r(SPL)+3*w(SPL)+4)+17*r(PC)+9*r(SPL)+6*w(SPL)+2
-;     .if C==0: 4*r(PC)+3*r(SPL)+2
-	inc	l
-	dec	l
-	ret	z
-	push	hl
-	push	bc
-	ld	b, l
-	or	a, a
-	sbc	hl, hl
-	add	hl, sp
-.loop:
-	srl	a
-	jp	__lshrs.hijack_lshru
-
-	.extern	__lshrs.hijack_lshru
+    inc l
+    dec l
+    ret z
+    push hl
+    ld h,a
+    ld a,l
+    cp 23
+    jr z,.exponent
+    cp 7
+    jr z,.round
+    ld a,h
+    push bc
+    ld b,l
+    or a
+    sbc hl,hl
+    add hl,sp
+    srl a
+    jp __lshrs.hijack_lshru
+.exponent:
+    ld a,h
+    push bc
+    pop hl
+    add hl,hl
+    rla
+    ld bc,0
+    ld c,a
+    rl b
+    xor a
+    pop hl
+    ret
+.round:
+    ld a,h
+    push bc
+    pop hl
+    add hl,hl
+    rla
+    ld c,a
+    ld a,0
+    rla
+    ; Read bytes 1..3 of the shifted value. A holds the 33rd bit.
+    push bc
+    push hl
+    inc sp
+    pop bc
+    inc sp
+    inc sp
+    pop hl
+    ret

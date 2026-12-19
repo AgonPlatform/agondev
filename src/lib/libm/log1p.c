@@ -11,4 +11,6 @@ float log1pf(float x) {
     return logf(1 + x);
 }
 
+#ifndef AGON_WIDE
 double log1p(double) __attribute__((alias("log1pf")));
+#endif

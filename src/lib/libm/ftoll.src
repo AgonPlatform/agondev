@@ -1,22 +1,16 @@
-	.assume	adl=1
-
-	.section	.text
-    .global __ftoll, __ftoull, __dtoll, __dtoull
+	.assume adl=1
+	.section .text
+	.global __ftoll
 __ftoll:
-__ftoull:
-__dtoll:
-__dtoull:
-	ld      e, a
-	ld	d, a
-	;push	iy, de, bc
-    push iy
-    push de
-    push bc
-	call	__ftoll_c
-	;pop	af, af, iy
-    pop af
-    pop af
-    pop iy
+	; Libcalls preserve all registers outside the result.
+	push iy
+	push af
+	push de
+	push hl
+	call __ftoll_c
+	pop af
+	pop af
+	pop af
+	pop iy
 	ret
-
-	extern	__ftoll_c
+	.extern __ftoll_c

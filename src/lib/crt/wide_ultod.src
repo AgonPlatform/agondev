@@ -1,0 +1,15 @@
+    .assume adl=1
+    .section .text
+    .global __ultod
+__ultod:
+    push iy
+    push af
+    push de
+    push hl
+    call _ui32_to_f64
+    pop af
+    pop af
+    pop af
+    pop iy
+    ret
+    .extern _ui32_to_f64

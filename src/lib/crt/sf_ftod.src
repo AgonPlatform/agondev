@@ -1,0 +1,16 @@
+	.assume adl=1
+	.section .text
+	.global __ftod
+__ftod:
+	; Libcalls preserve all registers outside the result.
+	push iy
+	push af
+	push de
+	push hl
+	call __ftod_c
+	pop af
+	pop af
+	pop af
+	pop iy
+	ret
+	.extern __ftod_c

@@ -62,6 +62,8 @@ long long atoll(const char *nptr) __attribute__((nonnull(1)));
 float strtof(const char *__restrict nptr,
              char **__restrict endptr) __attribute__((nonnull(1)));
 
+long double strtold(const char *__restrict nptr, char **__restrict endptr);
+
 double strtod(const char *__restrict nptr,
               char **__restrict endptr) __attribute__((nonnull(1)));
 

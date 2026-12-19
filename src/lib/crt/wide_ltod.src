@@ -1,0 +1,15 @@
+    .assume adl=1
+    .section .text
+    .global __ltod
+__ltod:
+    push iy
+    push af
+    push de
+    push hl
+    call _i32_to_f64
+    pop af
+    pop af
+    pop af
+    pop iy
+    ret
+    .extern _i32_to_f64

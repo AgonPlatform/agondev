@@ -1,23 +1,13 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C) 2000-2008 Zilog, Inc.		*/
-/*									*/
-/************************************************************************/
+#include <math.h>
+#include "binary32.h"
 
-/*************************************************
-*
-* fabs - absolute value
-*
-* Inputs:
-*	j	- value to calculate abs of
-*
-* Returns:
-*	absloute value of j
-*
-*************************************************/
-double fabs(double j)
+float fabsf(float x)
 {
-  return(j >= 0.0 ? j : -j);
+    Value v = {.f = x};
+    v.u &= 0x7fffffffUL;
+    return v.f;
 }
 
-float fabsf(float) __attribute__((alias("fabs")));
+#ifndef AGON_WIDE
+double fabs(double x) __attribute__((alias("fabsf")));
+#endif

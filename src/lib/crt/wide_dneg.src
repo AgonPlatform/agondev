@@ -1,0 +1,10 @@
+    .assume adl=1
+    .section .text
+    .global __dneg
+__dneg:
+    push af
+    ld a,b
+    xor 0x80
+    ld b,a
+    pop af
+    ret

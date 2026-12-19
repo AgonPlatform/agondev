@@ -17,8 +17,8 @@ _atoff:
 	push	hl
 	push	bc
 	call	_strtod
-	pop	bc
-	pop	bc
+	pop af
+	pop af
 	ret
 
 	.extern	_strtod

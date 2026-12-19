@@ -1,26 +1,13 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C) 2000-2008 Zilog, Inc.		*/
-/*									*/
-/*		        San Jose, California     			*/
-/*									*/
-/************************************************************************/
 #include <math.h>
+#include "binary32.h"
 
-double floor(double d)
+float floorf(float x)
 {
-	double fraction;
-
-	if (d<0.0) {
-		d = -d;
-                fraction = modf(d, (double *)&d);
-		if (fraction != 0.0)
-			d += 1;
-		d = -d;
-	} else {
-                fraction = modf(d, (double *)&d);
-	}
-	return(d);
+    Value input = {.f = x};
+    Value result = {.bits = f32_roundToInt(input.bits, softfloat_round_min, false)};
+    return result.f;
 }
 
-float floorf(float) __attribute__((alias("floor")));
+#ifndef AGON_WIDE
+double floor(double) __attribute__((alias("floorf")));
+#endif

@@ -1,79 +1,43 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C)1987-2008 by				*/
-/*		            Zilog, Inc.           			*/
-/*									*/
-/*		        San Jose, California     			*/
-/*									*/
-/************************************************************************/
+/* sf_tan.c -- float version of s_tan.c.
+ * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+ */
+
 /*
-	floating point tangent
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
 
-	A series is used after range reduction.
-	Coefficients are #4285 from Hart & Cheney. (19.74D)
-*/
+#include "fdlibm.h"
 
-#include <errno.h>
-#include <math.h>
-
-#define invpi 	1.27323954473516
-#define p0 	-0.130682026475483e+5
-#define p1	0.105597090171495e+4
-#define p2	-0.155068565348327e+2
-#define p3	0.342255438724100e-1
-#define p4	0.338663864267717e-4
-#define q0	-0.166389523894712e+5
-#define q1	0.476575136291648e+4
-#define q2	-0.155503316403171e+3
-
-double tan(double arg)
+        float tanf(float x)
 {
-	double sign, temp, e, x, xsq;
-	int flag, i;
+        float y[2],z=0.0;
+        int32_t n,ix;
 
-	flag = 0;
-	sign = 1.;
-	if(arg < 0.){
-		arg = -arg;
-		sign = -1.;
-	}
-	arg = arg*invpi;   /*overflow?*/
-        x = modf(arg,(double *)&e);
-	i = e;
-	switch(i%4) {
-	case 1:
-		x = 1. - x;
-		flag = 1;
-		break;
+        GET_FLOAT_WORD(ix,x);
 
-	case 2:
-		sign = - sign;
-		flag = 1;
-		break;
+    /* |x| ~< pi/4 */
+        ix &= 0x7fffffffL;
+        if(ix <= 0x3f490fdaL) return __kernel_tanf(x,z,1);
 
-	case 3:
-		x = 1. - x;
-		sign = - sign;
-		break;
+    /* tan(Inf or NaN) is NaN */
+        else if (!FLT_UWORD_IS_FINITE(ix)) return x-x;		/* NaN */
 
-	case 0:
-		break;
-	}
-
-	xsq = x*x;
-	temp = ((((p4*xsq+p3)*xsq+p2)*xsq+p1)*xsq+p0)*x;
-	temp = temp/(((1.0*xsq+q2)*xsq+q1)*xsq+q0);
-
-	if(flag == 1) {
-		if(temp == 0.) {
-			errno = ERANGE;
-			if (sign>0)
-				return(HUGE_VAL);
-			return(-HUGE_VAL);
-		}
-		temp = 1./temp;
-	}
-	return(sign*temp);
+    /* argument reduction needed */
+        else {
+            n = rem_pio2f(x,y);
+            return __kernel_tanf(y[0],y[1],1-((n&1)<<1)); /*   1 -- n even
+                                                              -1 -- n odd */
+        }
 }
 
-float tanf(float) __attribute__((alias("tan")));
+
+#ifndef AGON_WIDE
+double tan(double) __attribute__((alias("tanf")));
+#endif

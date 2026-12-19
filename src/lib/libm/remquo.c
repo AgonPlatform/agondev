@@ -7,4 +7,6 @@ float remquof(float x, float y, int *quo)
     return x - quotient * y; // FIXME: accuracy
 }
 
+#ifndef AGON_WIDE
 double remquo(double, double, int *) __attribute__((alias("remquof")));
+#endif

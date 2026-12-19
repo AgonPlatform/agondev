@@ -1,7 +1,7 @@
 #include <fenv.h>
 
 const fenv_t __fe_dfl_env = FE_TONEAREST;
-fenv_t __fe_cur_env = __fe_dfl_env;
+volatile fenv_t __fe_cur_env = __fe_dfl_env;
 
 #define _
 #define DEF(name, params, args) int name _ params { return name args; }

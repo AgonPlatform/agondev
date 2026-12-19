@@ -152,16 +152,18 @@ int _u_scan(FILE *stream, const char *src, const char *fmt, va_list args) {
             }
             char *end;
             if (floating) {
-                double value = strtod(number, &end);
-                if (end == number)
-                    break;
-                if (!s.suppress) {
-                    if (s.size == 'L')
-                        STORE(long double);
-                    else if (s.size == 'l')
-                        STORE(double);
-                    else
-                        STORE(float);
+                if (s.size == 'L') {
+                    long double value = strtold(number, &end);
+                    if (end == number) break;
+                    if (!s.suppress) STORE(long double);
+                } else if (s.size == 'l') {
+                    double value = strtod(number, &end);
+                    if (end == number) break;
+                    if (!s.suppress) STORE(double);
+                } else {
+                    float value = strtof(number, &end);
+                    if (end == number) break;
+                    if (!s.suppress) STORE(float);
                 }
             } else if (t == 'd' || t == 'i') {
                 long long value = strtoll(number, &end, t == 'i' ? 0 : 10);

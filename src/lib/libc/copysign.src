@@ -1,8 +1,7 @@
 	.assume	adl=1
 
 	.section	.text
-	.global	_copysign, _copysignf
-_copysign:
+	.global	_copysignf
 _copysignf:
 	pop	bc
 	pop	de

@@ -5,5 +5,7 @@ float acoshf(float x)
     return logf(x + sqrtf(x * x - 1));
 }
 
+#ifndef AGON_WIDE
 double acosh(double) __attribute__((alias("acoshf")));
+#endif
 

@@ -9,4 +9,6 @@ float nanf(const char *tag)
     }.f;
 }
 
+#ifndef AGON_WIDE
 double nan(const char *) __attribute__((alias("nanf")));
+#endif

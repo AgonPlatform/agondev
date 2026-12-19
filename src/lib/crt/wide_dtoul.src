@@ -1,0 +1,23 @@
+    .assume adl=1
+    .section .text
+    .global __dtoul
+__dtoul:
+    push iy
+    push af
+    push bc
+    push de
+    push bc
+    push de
+    push hl
+    call _agon_dtoul
+    pop af
+    pop af
+    pop af
+    ld c,e
+    pop de
+    ld e,c
+    pop bc
+    pop af
+    pop iy
+    ret
+    .extern _agon_dtoul

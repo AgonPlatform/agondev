@@ -1,68 +1,48 @@
-/************************************************************************/
-/*									*/
-/*                Copyright (C) 1999-2008 by Zilog, Inc.                */
-/*									*/
-/************************************************************************/
+/* sf_sin.c -- float version of s_sin.c.
+ * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+ */
+
 /*
-	C program for floating point sin/cos.
-	Calls modf.
-	There are no error exits.
-	Coefficients are #3370 from Hart & Cheney (18.80D).
-*/
-#include <math.h>
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
 
+#include "fdlibm.h"
 
-#define twoopi	  0.636619772367581
-#define p0	  0.135788409787738e8
-#define p1	 -0.494290810090284e7
-#define p2	  0.440103053537527e6
-#define p3	 -0.138472724998245e5
-#define p4	  0.145968840666577e3
-#define q0	  0.864455865292253e7
-#define q1	  0.408179225234330e6
-#define q2	  0.946309610153821e4
-#define q3	  0.132653490878614e3
-
-double sin(double arg)
+        float sinf(float x)
 {
-	double sinus(double,int);
+        float y[2],z=0.0;
+        int32_t n,ix;
 
-	return(sinus(arg, 0));
+        GET_FLOAT_WORD(ix,x);
+
+    /* |x| ~< pi/4 */
+        ix &= 0x7fffffffL;
+        if(ix <= 0x3f490fd8L) return __kernel_sinf(x,z,0);
+
+    /* sin(Inf or NaN) is NaN */
+        else if (!FLT_UWORD_IS_FINITE(ix)) return x-x;
+
+    /* argument reduction needed */
+        else {
+            n = rem_pio2f(x,y);
+            switch(n&3) {
+                case 0: return  __kernel_sinf(y[0],y[1],1);
+                case 1: return  __kernel_cosf(y[0],y[1]);
+                case 2: return -__kernel_sinf(y[0],y[1],1);
+                default:
+                        return -__kernel_cosf(y[0],y[1]);
+            }
+        }
 }
 
-float sinf(float) __attribute__((alias("sin")));
 
-double sinus(double arg, int quad)
-{
-	double e, f;
-	int k;
-	double ysq;
-	double x,y;
-	double temp1, temp2;
-
-	x = arg;
-	if(x<0) {
-		x = -x;
-		quad = quad + 2;
-	}
-	x = x*twoopi;	/*underflow?*/
-	if(x>32764){
-		y = modf(x,&e);
-		e = e + quad;
-		modf(0.25*e,&f);
-		quad = e - 4*f;
-	}else{
-		k = x;
-		y = x - k;
-		quad = (quad + k) & 03;
-	}
-	if (quad & 01)
-		y = 1-y;
-	if(quad > 1)
-		y = -y;
-
-	ysq = y*y;
-	temp1 = ((((p4*ysq+p3)*ysq+p2)*ysq+p1)*ysq+p0)*y;
-	temp2 = ((((ysq+q3)*ysq+q2)*ysq+q1)*ysq+q0);
-	return(temp1/temp2);
-}
+#ifndef AGON_WIDE
+double sin(double) __attribute__((alias("sinf")));
+#endif

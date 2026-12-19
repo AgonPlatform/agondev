@@ -1,8 +1,10 @@
 #include <math.h>
 
-double exp2(double x)
+float exp2f(float x)
 {
-    return expf(x * (float)M_LOG2E);
+    return expf(x * (float)M_LN2);
 }
 
-float exp2f(float) __attribute__((alias("exp2")));
+#ifndef AGON_WIDE
+double exp2(double) __attribute__((alias("exp2f")));
+#endif

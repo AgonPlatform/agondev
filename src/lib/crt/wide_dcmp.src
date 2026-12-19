@@ -1,0 +1,48 @@
+    .assume adl=1
+    .section .text
+    .global __dcmp
+__dcmp:
+    push iy
+    push af
+    push bc
+    push de
+    push hl
+    push bc
+    push de
+    push hl
+    ; First operand is BC:DE:HL. Copy the caller's second operand
+    ; above the saved registers, then push the first in C ABI order.
+    ld iy,0
+    add iy,sp
+    ld hl,(iy+33)
+    push hl
+    ld hl,(iy+30)
+    push hl
+    ld hl,(iy+27)
+    push hl
+    ld hl,(iy+6)
+    push hl
+    ld hl,(iy+3)
+    push hl
+    ld hl,(iy+0)
+    push hl
+    call _agon_dcmp
+    pop af
+    pop af
+    pop af
+    pop af
+    pop af
+    pop af
+    pop af
+    pop af
+    pop af
+    ld a,l
+    or a
+    pop hl
+    pop de
+    pop bc
+    pop iy
+    ld a,iyh
+    pop iy
+    ret
+    .extern _agon_dcmp

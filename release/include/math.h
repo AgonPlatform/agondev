@@ -48,18 +48,15 @@ bool _isnanf(float n);
 bool _isnormalf(float n);
 bool _isfinitef(float n);
 
-#define isinf(x) ( \
-	sizeof((x)) == sizeof(float) ? _isinff((x)) : \
-	0)
-#define isnan(x) ( \
-	sizeof((x)) == sizeof(float) ? _isnanf((x)) : \
-	0)
-#define isnormal(x) ( \
-	sizeof((x)) == sizeof(float) ? _isnormalf((x)) : \
-	(x) != 0)
-#define isfinite(x) ( \
-	sizeof((x)) == sizeof(float) ? _isfinitef((x)) : \
-	1)
+bool _isinf64(long double);
+bool _isnan64(long double);
+bool _isnormal64(long double);
+bool _isfinite64(long double);
+#define isinf(x) (sizeof(x)==4 ? _isinff(x) : _isinf64(x))
+#define isnan(x) (sizeof(x)==4 ? _isnanf(x) : _isnan64(x))
+#define isnormal(x) (sizeof(x)==4 ? _isnormalf(x) : _isnormal64(x))
+#define isfinite(x) (sizeof(x)==4 ? _isfinitef(x) : _isfinite64(x))
+#define HUGE_VALL __builtin_infl()
 
 double      acos(double);
 float       acosf(float);

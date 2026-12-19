@@ -1,37 +1,17 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C) 2000-2008 Zilog, Inc.		*/
-/*									*/
-/*		        San Jose, California     			*/
-/*									*/
-/************************************************************************/
 #include <math.h>
+#include "binary32.h"
 
-/*************************************************
-*
-* fmod - modulo
-*
-* Inputs:
-*	x	- dividend
-*	y	- divisor
-*
-* Returns:
-*	x mod y
-*
-*************************************************/
-
-double fmod(double x,double y)
+float fmodf(float x, float y)
 {
-  double z;
-  double result;
-  
-  if (y == 0.0)
-	return 0;
-  modf(x/y,&z);
-  result = x - z*y;
-  if ((x < 0) && (result > 0)) 
-	    result = -result;
-  return(result);
+    /* IEEE remainder uses the nearest quotient. Correct toward zero
+       when the residual has the opposite sign from the dividend. */
+    Value r = {.f = remainderf(x, y)};
+    if ((r.u & 0x7fffffffUL) >= 0x7f800000UL) return r.f;
+    if ((r.u ^ (Value){.f = x}.u) >> 31)
+        return r.f + copysignf(y, x);
+    return r.f;
 }
 
-float fmodf(float, float) __attribute__((alias("fmod")));
+#ifndef AGON_WIDE
+double fmod(double x, double y) __attribute__((alias("fmodf")));
+#endif

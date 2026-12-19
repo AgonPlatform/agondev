@@ -1,0 +1,6 @@
+	.assume adl=1
+	.section .text
+	.global __fneg
+__fneg:
+	xor a,0x80
+	ret

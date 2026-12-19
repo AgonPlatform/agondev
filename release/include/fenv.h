@@ -5,7 +5,7 @@ extern "C" {
 #ifndef _FENV_P
 #define _FENV_P
 typedef unsigned char __fenv_t;
-extern __fenv_t __fe_cur_env;
+extern volatile __fenv_t __fe_cur_env;
 #endif
 
 #ifdef _FENV_P_ONLY

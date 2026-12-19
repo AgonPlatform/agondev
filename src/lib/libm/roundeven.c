@@ -1,25 +1,13 @@
 #include <math.h>
+#include "binary32.h"
 
 float roundevenf(float x)
 {
-    float i, f = modff(x, &i);
-    if (!isgreaterequal(f, .5f)) return i;
-    if (f == .5f) {
-        float half = ldexp(i, -1);
-        if (truncf(half) == half) return i;
-    }
-    return signbit(i) ? i - 1 : i + 1;
+    Value input = {.f = x};
+    Value result = {.bits = f32_roundToInt(input.bits, softfloat_round_near_even, false)};
+    return result.f;
 }
 
-double roundeven(double x) __attribute__((alias("roundevenf")));
-
-//long double roundevenl(long double x)
-//{
-//    long double i, f = modfl(x, &i);
-//    if (!isgreaterequal(f, .5f)) return i;
-//    if (f == .5f) {
-//        long double half = ldexpl(i, -1);
-//        if (truncl(half) == half) return i;
-//    }
-//    return signbit(i) ? i - 1 : i + 1;
-//}
+#ifndef AGON_WIDE
+double roundeven(double) __attribute__((alias("roundevenf")));
+#endif

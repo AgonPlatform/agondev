@@ -1,3 +1,4 @@
+#include <math.h>
 #include <agon/vdp.h>
 #include <stdio.h>
 #include <agon/mos.h>

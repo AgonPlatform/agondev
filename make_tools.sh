@@ -139,7 +139,7 @@ fi
 
 if [ "$BUILD_LLVM" = "yes" ] || [ "$BUILD_BINUTILS" = "yes" ] || [ "$BUILD_AGONTOOLS" = "yes" ]; then
     echo "[ Stripping debug symbols from release binaries ]"
-    strip $RELEASE_BIN_DIR/*
+    find "$RELEASE_BIN_DIR" -type f ! -name "*.cfg" -exec strip {} +
 fi
 
 if [ "${BUILD_HEXLOADSEND}" == "yes" ]; then

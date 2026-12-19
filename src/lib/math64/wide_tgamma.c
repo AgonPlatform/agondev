@@ -1,0 +1,32 @@
+/* @(#)e_tgamma.c 5.1 93/09/24 */
+/*
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ *
+ */
+
+/* tgamma(x)
+ * Gamma function. Returns gamma(x)
+ *
+ * Method: See lgamma_r
+ */
+
+#include "fdlibm.h"
+
+        long double tgammal(long double x)
+{
+        int signgam_local;
+        long double y = expl(lgamma_r(x, &signgam_local));
+        if (signgam_local < 0)
+                y = -y;
+        return y;
+}
+#ifdef AGON_WIDE
+double tgamma(double) __attribute__((alias("tgammal")));
+#endif

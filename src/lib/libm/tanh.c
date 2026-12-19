@@ -1,35 +1,55 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C)1987-2008 by				*/
-/*		            Zilog, Inc.           			*/
-/*									*/
-/*		        San Jose, California     			*/
-/*									*/
-/************************************************************************/
+/* sf_tanh.c -- float version of s_tanh.c.
+ * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+ */
+
 /*
-	tanh(arg) computes the hyperbolic tangent of its floating
-	point argument.
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
 
-	sinh and cosh are called except for large arguments, which
-	would cause overflow improperly.
-*/
+#include "fdlibm.h"
 
-#include <math.h>
+static const volatile float one=1.0, two=2.0, tiny = 1.0e-30;
 
-double tanh(double arg)
+        float tanhf(float x)
 {
-	double sign;
+        float t,z;
+        int32_t jx,ix;
 
-	sign = 1.;
-	if(arg < 0.){
-		arg = -arg;
-		sign = -1.;
-	}
+        GET_FLOAT_WORD(jx,x);
+        ix = jx&0x7fffffffL;
 
-	if(arg > 21.)
-		return(sign);
+    /* x is INF or NaN */
+        if(!FLT_UWORD_IS_FINITE(ix)) {
+            if (jx>=0) return one/x+one;    /* tanh(+-inf)=+-1 */
+            else       return one/x-one;    /* tanh(NaN) = NaN */
+        }
 
-	return(sign*sinh(arg)/cosh(arg));
+    /* |x| < 22 */
+        if (ix < 0x41b00000L) {		/* |x|<22 */
+            if (ix<0x24000000L) 		/* |x|<2**-55 */
+                return x*(one+x);    	/* tanh(small) = small */
+            if (ix>=0x3f800000L) {	/* |x|>=1  */
+                t = expm1f(two*fabsf(x));
+                z = one - two/(t+two);
+            } else {
+                t = expm1f(-two*fabsf(x));
+                z= -t/(t+two);
+            }
+    /* |x| > 22, return +-1 */
+        } else {
+            z = one - tiny;		/* raised inexact flag */
+        }
+        return (jx>=0)? z: -z;
 }
 
-float tanhf(float) __attribute__((alias("tanh")));
+
+#ifndef AGON_WIDE
+double tanh(double) __attribute__((alias("tanhf")));
+#endif

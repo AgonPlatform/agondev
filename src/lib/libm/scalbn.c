@@ -1,8 +1,11 @@
 #include <math.h>
+#include "binary32.h"
 
-float scalbnf(float x, int exp)
+float scalbnf(float x, int n)
 {
-    return x * exp2f(exp);
+    return ldexpf(x, n);
 }
 
-double scalbn(double, int) __attribute__((alias("scalbnf")));
+#ifndef AGON_WIDE
+double scalbn(double x, int n) __attribute__((alias("scalbnf")));
+#endif

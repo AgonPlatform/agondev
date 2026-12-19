@@ -1,11 +1,6 @@
-#include <limits.h>
-#include <math.h>
-#include <stdint.h>
+#include "binary32.h"
 
 float lltof(long long x)
 {
-    uint8_t exponent = x ? __builtin_clrsbll(x) : LLONG_WIDTH - 1;
-    if (exponent >= LLONG_WIDTH - LONG_WIDTH) return (long)x;
-    exponent = LLONG_WIDTH - LONG_WIDTH - exponent;
-    return ldexpf((long)(x >> exponent), exponent);
+    return (Value){.bits = i64_to_f32(x)}.f;
 }

@@ -45,7 +45,7 @@ else
 endif
 MEMCONFIG=-defsym=RAM_START=$(RAM_START) -defsym=RAM_SIZE=$(RAM_SIZE) -defsym=STACKTOP=$(STACKTOP)
 LINKERFLAGS=$(MEMCONFIG) $(LINKER_ARG) $(LINKER_EXIT) -Map=$(BINDIR)/$(NAME).map -T $(LINKERCONFIG) --oformat binary -o 
-LINKERLIBFLAGS=-L$(PROJECTLIBDIR) $(LIBS) -L$(LIBDIR) -l agon 
+LINKERLIBFLAGS=-L$(PROJECTLIBDIR) $(LIBS) -L$(LIBDIR) -l agon
 SETPROGNAME=$(TOOLBINDIR)/agondev-setname
 
 ## Archiver
@@ -54,7 +54,7 @@ ARFLAGS=rcs
 
 # project directories
 SRCDIR=src
-OBJDIR=obj
+OBJDIR=obj/ez80
 BINDIR=bin
 # Intermediate linker binary - no program name set yet
 LINKBINARY=$(BINDIR)/$(NAME).noname.bin
@@ -83,7 +83,7 @@ $(BINARY): $(BINDIR) $(LINKBINARY)
 	$(V)$(SETPROGNAME) $(BINARY) >/dev/null
 
 # Temporary 'program.bin' linked binary
-$(LINKBINARY): $(BINDIR) $(OBJS)
+$(LINKBINARY): $(BINDIR) $(OBJS) $(LIBDIR)/libagon.a
 	@echo [Linking $(LINKBINARY)]
 	$(V)$(LINKER) $(LINKERFLAGS)$@ $(OBJS) $(LINKERLIBFLAGS)
 

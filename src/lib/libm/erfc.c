@@ -7,7 +7,9 @@ float erfcf(float x)
     return copysignf(t * (a1 + t * (a2 + t * a3)) * expf(-x * x), x);
 }
 
+#ifndef AGON_WIDE
 double erfc(double) __attribute__((alias("erfcf")));
+#endif
 
 //long double erfcl(long double x)
 //{

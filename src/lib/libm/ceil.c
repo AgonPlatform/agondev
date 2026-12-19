@@ -1,13 +1,13 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C) 2000-2008 Zilog, Inc.		*/
-/*									*/
-/************************************************************************/
 #include <math.h>
+#include "binary32.h"
 
-double ceil(double d)
+float ceilf(float x)
 {
-	return(-floor(-d));
+    Value input = {.f = x};
+    Value result = {.bits = f32_roundToInt(input.bits, softfloat_round_max, false)};
+    return result.f;
 }
 
-float ceilf(float) __attribute__((alias("ceil")));
+#ifndef AGON_WIDE
+double ceil(double) __attribute__((alias("ceilf")));
+#endif

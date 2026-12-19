@@ -114,4 +114,6 @@ float strtof(const char *start, char **end) {
         *end = (char *)p;
     return neg ? -result : result;
 }
+#ifndef AGON_WIDE
 double strtod(const char *, char **) __attribute__((alias("strtof")));
+#endif

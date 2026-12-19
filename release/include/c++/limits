@@ -119,7 +119,7 @@ template<> struct numeric_limits<unsigned long long> : __detail::numeric_limits:
 template<> struct numeric_limits<float> : __detail::numeric_limits::__floating_point_base {
     static constexpr int digits = __FLT_MANT_DIG__, digits10 = __FLT_DIG__;
 #if __cplusplus >= 201103L
-    static constexpr int max_digits10 = digits10 + 2;
+    static constexpr int max_digits10 = __FLT_DECIMAL_DIG__;
 #endif
 
     static constexpr int min_exponent = __FLT_MIN_EXP__, min_exponent10 = __FLT_MIN_10_EXP__, max_exponent = __FLT_MAX_EXP__, max_exponent10 = __FLT_MAX_10_EXP__;
@@ -145,7 +145,7 @@ template<> struct numeric_limits<float> : __detail::numeric_limits::__floating_p
 template<> struct numeric_limits<double> : __detail::numeric_limits::__floating_point_base {
     static constexpr int digits = __DBL_MANT_DIG__, digits10 = __DBL_DIG__;
 #if __cplusplus >= 201103L
-    static constexpr int max_digits10 = digits10 + 2;
+    static constexpr int max_digits10 = __DBL_DECIMAL_DIG__;
 #endif
 
     static constexpr int min_exponent = __DBL_MIN_EXP__, min_exponent10 = __DBL_MIN_10_EXP__, max_exponent = __DBL_MAX_EXP__, max_exponent10 = __DBL_MAX_10_EXP__;
@@ -171,7 +171,7 @@ template<> struct numeric_limits<double> : __detail::numeric_limits::__floating_
 template<> struct numeric_limits<long double> : __detail::numeric_limits::__floating_point_base {
     static constexpr int digits = __LDBL_MANT_DIG__, digits10 = __LDBL_DIG__;
 #if __cplusplus >= 201103L
-    static constexpr int max_digits10 = digits10 + 2;
+    static constexpr int max_digits10 = __LDBL_DECIMAL_DIG__;
 #endif
 
     static constexpr int min_exponent = __LDBL_MIN_EXP__, min_exponent10 = __LDBL_MIN_10_EXP__, max_exponent = __LDBL_MAX_EXP__, max_exponent10 = __LDBL_MAX_10_EXP__;

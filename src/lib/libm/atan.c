@@ -1,95 +1,99 @@
-/************************************************************************/
-/*									*/
-/*			Copyright (C) 2000-2008 Zilog, Inc.		*/
-/*									*/
-/************************************************************************/
-/*
-	floating-point arctangent
-
-	atan returns the value of the arctangent of its
-	argument in the range [-pi/2,pi/2].
-
-	atan2 returns the arctangent of arg1/arg2
-	in the range [-pi,pi].
-
-	there are no error returns.
-
-	coefficients are #5077 from Hart & Cheney. (19.56D)
-*/
-
-
-#define sq2p1	2.41421356237309e0
-#define sq2m1	0.414213562373095e0
-#define pio2	1.57079632679489e0
-#define pio4	0.785398163397448e0
-#define p4	0.161536412982230e2
-#define p3	0.268425481955040e3
-#define p2	0.115302935154049e4
-#define p1	0.178040631643320e4
-#define p0	0.896785974036639e3
-#define q4	0.589569705084446e2
-#define q3	0.536265374031215e3
-#define q2	0.166678381488163e4
-#define q1	0.207933497444541e4
-#define q0	0.896785974036639e3
-
+/* sf_atan.c -- float version of s_atan.c.
+ * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+ */
 
 /*
-	atan makes its argument positive and
-	calls the inner routine satan.
-*/
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ *
+ */
 
-double atan(double arg)
+#include "fdlibm.h"
+
+static const float atanhi[] = {
+  4.6364760399e-01, /* atan(0.5)hi 0x3eed6338L */
+  7.8539812565e-01, /* atan(1.0)hi 0x3f490fdaL */
+  9.8279368877e-01, /* atan(1.5)hi 0x3f7b985eL */
+  1.5707962513e+00, /* atan(inf)hi 0x3fc90fdaL */
+};
+
+static const float atanlo[] = {
+  5.0121582440e-09, /* atan(0.5)lo 0x31ac3769L */
+  3.7748947079e-08, /* atan(1.0)lo 0x33222168L */
+  3.4473217170e-08, /* atan(1.5)lo 0x33140fb4L */
+  7.5497894159e-08, /* atan(inf)lo 0x33a22168L */
+};
+
+static const float aT[] = {
+  3.3333334327e-01, /* 0x3eaaaaaaL */
+ -2.0000000298e-01, /* 0xbe4ccccdL */
+  1.4285714924e-01, /* 0x3e124925L */
+ -1.1111110449e-01, /* 0xbde38e38L */
+  9.0908870101e-02, /* 0x3dba2e6eL */
+ -7.6918758452e-02, /* 0xbd9d8795L */
+  6.6610731184e-02, /* 0x3d886b35L */
+ -5.8335702866e-02, /* 0xbd6ef16bL */
+  4.9768779427e-02, /* 0x3d4bda59L */
+ -3.6531571299e-02, /* 0xbd15a221L */
+  1.6285819933e-02, /* 0x3c8569d7L */
+};
+
+        static const float
+one   = 1.0,
+huge   = 1.0e30;
+
+        float atanf(float x)
 {
-	double satan(double);
+        float w,s1,s2,z;
+        int32_t ix,hx,id;
 
-	if(arg>0)
-		return(satan(arg));
-	else
-		return(-satan(-arg));
+        GET_FLOAT_WORD(hx,x);
+        ix = hx&0x7fffffffL;
+        if(ix>=0x50800000L) {	/* if |x| >= 2^34 */
+            if(FLT_UWORD_IS_NAN(ix))
+                return x+x;		/* NaN */
+            if(hx>0) return  atanhi[3]+atanlo[3];
+            else     return -atanhi[3]-atanlo[3];
+        } if (ix < 0x3ee00000L) {	/* |x| < 0.4375 */
+            if (ix < 0x31000000L) {	/* |x| < 2^-29 */
+                if(huge+x>one) return x;	/* raise inexact */
+            }
+            id = -1;
+        } else {
+        x = fabsf(x);
+        if (ix < 0x3f980000L) {		/* |x| < 1.1875 */
+            if (ix < 0x3f300000L) {	/* 7/16 <=|x|<11/16 */
+                id = 0; x = ((float)2.0*x-one)/((float)2.0+x);
+            } else {			/* 11/16<=|x|< 19/16 */
+                id = 1; x  = (x-one)/(x+one);
+            }
+        } else {
+            if (ix < 0x401c0000L) {	/* |x| < 2.4375 */
+                id = 2; x  = (x-(float)1.5)/(one+(float)1.5*x);
+            } else {			/* 2.4375 <= |x| < 2^66 */
+                id = 3; x  = -(float)1.0/x;
+            }
+        }}
+    /* end of argument reduction */
+        z = x*x;
+        w = z*z;
+    /* break sum from i=0 to 10 aT[i]z**(i+1) into odd and even poly */
+        s1 = z*(aT[0]+w*(aT[2]+w*(aT[4]+w*(aT[6]+w*(aT[8]+w*aT[10])))));
+        s2 = w*(aT[1]+w*(aT[3]+w*(aT[5]+w*(aT[7]+w*aT[9]))));
+        if (id<0) return x - x*(s1+s2);
+        else {
+            z = atanhi[id] - ((x*(s1+s2) - atanlo[id]) - x);
+            return (hx<0)? -z:z;
+        }
 }
 
-float atanf(float) __attribute__((alias("atan")));
 
-/*
-	atan2 discovers what quadrant the angle
-	is in and calls atan.
-*/
-
-
-/*
-	satan reduces its argument (known to be positive)
-	to the range [0,0.414...] and calls xatan.
-*/
-
-double satan(double arg)
-{
-	double	xatan(double);
-
-	if(arg < sq2m1)
-		return(xatan(arg));
-	else if(arg > sq2p1)
-		return(pio2 - xatan(1.0/arg));
-	else
-		return(pio4 + xatan((arg-1.0)/(arg+1.0)));
-}
-
-float satanf(float) __attribute__((alias("satan")));
-
-/*
-	xatan evaluates a series valid in the
-	range [-0.414...,+0.414...].
-*/
-
-double xatan(double arg)
-{
-	double argsq;
-	double value;
-
-	argsq = arg*arg;
-	value = ((((p4*argsq + p3)*argsq + p2)*argsq + p1)*argsq + p0);
-	value = value/(((((argsq + q4)*argsq + q3)*argsq + q2)*argsq + q1)*argsq + q0);
-	return(value*arg);
-}
-
-float xatanf(float) __attribute__((alias("xatan")));
+#ifndef AGON_WIDE
+double atan(double) __attribute__((alias("atanf")));
+#endif

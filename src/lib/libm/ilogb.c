@@ -28,4 +28,6 @@ int ilogbf(float x)
     return FP_ILOGB0;
 }
 
+#ifndef AGON_WIDE
 int ilogb(double) __attribute__((alias("ilogbf")));
+#endif

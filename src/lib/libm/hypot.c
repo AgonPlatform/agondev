@@ -5,4 +5,6 @@ float hypotf(float x, float y)
     return sqrtf(x * x + y * y); // FIXME: accuracy
 }
 
+#ifndef AGON_WIDE
 double hypot(double, double) __attribute__((alias("hypotf")));
+#endif

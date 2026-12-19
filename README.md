@@ -58,6 +58,10 @@ Change directory to the root of your project, compile and link your program with
 make
 ```
 
+Agondev uses 32-bit `float` and 64-bit `double` and `long double`.
+Run `make` as usual. Rebuild existing project libraries for the new ABI.
+See the [precision guide](tests/precision/README.md) for details.
+
 The same command is required to compile any changes to the source file(s).
 
 Clean up the entire build and compile everything from scratch with the following command:

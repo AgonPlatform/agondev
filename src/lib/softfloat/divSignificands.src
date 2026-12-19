@@ -1,0 +1,70 @@
+; uint32_t agon_divSignificands(uint24_t numerator, uint24_t denominator)
+; Both normalized significands lie in [2^23,2^24). The caller adjusts
+; the exponent if the ratio is below 1. Return bit 30 set, guard at 6,
+; and all remaining fraction bits jammed into bit 0 for roundPackToF32.
+    .assume adl=1
+    .section .text
+    .global _agon_divSignificands
+_agon_divSignificands:
+    ld hl,3
+    add hl,sp
+    ld bc,(hl)
+    inc hl
+    inc hl
+    inc hl
+    ld de,(hl)
+    push bc
+    pop hl
+    push de
+    pop bc
+    or a
+    sbc hl,bc
+    jr nc,.normalized
+    ; A < B. (A-B)+A = 2A-B fits in 24 bits even if 2A does not.
+    add hl,bc
+    add hl,hl
+    or a
+    sbc hl,bc
+.normalized:
+    ld de,0
+    ld a,24
+.loop:
+    ; HL is the remainder, DE the quotient. A carry from doubling
+    ; means the trial subtraction must succeed modulo 2^24.
+    add hl,hl
+    jr c,.wide
+    sbc hl,bc
+    jr nc,.one
+    add hl,bc
+    or a
+    jr .append
+.wide:
+    or a
+    sbc hl,bc
+.one:
+    scf
+.append:
+    ex de,hl
+    adc hl,hl
+    ex de,hl
+    dec a
+    jr nz,.loop
+    ld bc,-1
+    add hl,bc
+    ex de,hl
+    ld a,1
+    jr nc,.align
+    ld a,5
+.align:
+    ; Put sticky in bit 2 of A above the implicit one, then rotate
+    ; the 32-bit value left six places, wrapping sticky into bit 0.
+    ld b,6
+.shift:
+    add hl,hl
+    rla
+    djnz .shift
+    jr nc,.exact
+    set 0,l
+.exact:
+    ld e,a
+    ret

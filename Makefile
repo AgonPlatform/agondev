@@ -55,15 +55,17 @@ $(RELEASE): $(RELEASE_DIR) $(LIBAGON)
 	@$(RM) -r $(TAR_DIR)
  
 # Ranlib all library objects into single AGON library
-$(LIBAGON): $(OBJS) $(RELEASE_LIB_DIR)
+$(LIBAGON): $(OBJS) | $(RELEASE_LIB_DIR)
 	@echo [ Creating AGON library ]
 	@$(RM) -f $(LIBAGON)
 	$(AR) $(ARFLAGS) $(LIBAGON) $(OBJS)
 
-# Rule for compiling all C files
+# Float kernels rely on binary32 literals. Keep nexttowardf on the public
+# ABI because -mdouble=32 also narrows its long double argument.
+FLOAT_KERNELS := $(filter-out libm/nexttoward.c,$(filter libm/%,$(C_SRCS)))
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(@D)
-	$(CC) $(CCFLAGS) -c $< -o $@
+	$(CC) $(CCFLAGS) -DAGON_WIDE $(if $(filter $*.c,$(FLOAT_KERNELS)),-Xclang -mdouble=32) -c $< -o $@
 # Rule for assembling all .src files
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.src
 	@mkdir -p $(@D)
@@ -79,3 +81,10 @@ $(RELEASE_LIB_DIR): $(RELEASE_DIR)
 clean:
 	@$(RM) -r $(BUILD_DIR)
 	@$(RM) -rf $(RELEASE_LIB_DIR)
+
+
+.PHONY: libraries
+libraries: $(LIBAGON)
+
+$(OBJS): Makefile $(TOOL_DIR)/ez80-none-elf-clang.cfg $(wildcard $(SRC_DIR)/softfloat/*.h $(SRC_DIR)/math64/*.h $(SRC_DIR)/libm/*.h $(RELEASE_INC_DIR)/*.h)
+$(BUILD_DIR)/libc/nanoprintf.o: $(SRC_DIR)/libc/nanoprintf.h $(SRC_DIR)/libc/format_float.h

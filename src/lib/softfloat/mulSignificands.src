@@ -1,0 +1,61 @@
+; uint32_t agon_mulSignificands(uint24_t x, uint24_t y)
+; Accumulate the 48-bit product in base 256. At most three 8x8
+; products plus the previous carry fit comfortably in a 24-bit HL.
+    .assume adl=1
+    .section .text
+    .global _agon_mulSignificands
+    .extern __frameset0
+
+    .macro partial x,y
+    ld d,(ix+\x)
+    ld e,(ix+\y)
+    mlt de
+    add hl,de
+    .endm
+
+_agon_mulSignificands:
+    call __frameset0
+    ld hl,0
+    ld de,0
+    push hl
+    push hl
+    push hl
+    ; A sliding three-byte window leaves the low byte in place
+    ; and reloads the two-byte carry with a zero high byte.
+    partial 6,9
+    ld (ix-9),hl
+    ld hl,(ix-8)
+    partial 6,10
+    partial 7,9
+    ld (ix-8),hl
+    ld hl,(ix-7)
+    partial 6,11
+    partial 7,10
+    partial 8,9
+    ld (ix-7),hl
+    ld hl,(ix-6)
+    partial 7,11
+    partial 8,10
+    ld (ix-6),hl
+    ld hl,(ix-5)
+    partial 8,11
+    ld (ix-5),hl
+
+    ; Equivalent to shortShiftRightJam64((x << 7) * (y << 8), 32).
+    ld a,(ix-4)
+    srl a
+    ld e,a
+    rr (ix-5)
+    rr (ix-6)
+    rr (ix-7)
+    ld hl,(ix-7)
+    jr c,.sticky
+    ld a,(ix-9)
+    or (ix-8)
+    jr z,.done
+.sticky:
+    set 0,l
+.done:
+    ld sp,ix
+    pop ix
+    ret

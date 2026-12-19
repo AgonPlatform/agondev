@@ -6,7 +6,7 @@
 /*
  * Changes:
  *
- * Changed all double references to float, as there is no difference on the ez80's libraries and no __dtof available
+ * Decode variadic double and long double using the selected ABI.
  * Ignored #pragma GCC diagnostic ignored "-Wunsafe-buffer-usage"
  * 16/03/2026 J.Venema
  *
@@ -90,12 +90,12 @@ NPF_VISIBILITY int npf_vpprintf(npf_putc pc,
 #include <limits.h>
 #include <stdint.h>
 
-// The conversion buffer must fit at least UINT64_MAX in octal format with the leading '0'.
+// Allow 309 integer digits and up to 36 fractional digits in fixed notation.
 #ifndef NANOPRINTF_CONVERSION_BUFFER_SIZE
-  #define NANOPRINTF_CONVERSION_BUFFER_SIZE    23
+  #define NANOPRINTF_CONVERSION_BUFFER_SIZE    352
 #endif
-#if NANOPRINTF_CONVERSION_BUFFER_SIZE < 23
-  #error The size of the conversion buffer must be at least 23 bytes.
+#if NANOPRINTF_CONVERSION_BUFFER_SIZE < 352
+  #error The size of the conversion buffer must be at least 352 bytes.
 #endif
 
 // Pick reasonable defaults if nothing's been configured.
@@ -521,212 +521,7 @@ static NPF_NOINLINE int npf_utoa_rev(
 
 #if NANOPRINTF_USE_FLOAT_FORMAT_SPECIFIERS == 1
 
-#include <float.h>
-
-#if (DBL_MANT_DIG <= 11) && (DBL_MAX_EXP <= 16)
-  typedef uint_fast16_t npf_double_bin_t;
-  typedef int_fast8_t npf_ftoa_exp_t;
-#elif (DBL_MANT_DIG <= 24) && (DBL_MAX_EXP <= 128)
-  typedef uint_fast32_t npf_double_bin_t;
-  typedef int_fast8_t npf_ftoa_exp_t;
-#elif (DBL_MANT_DIG <= 53) && (DBL_MAX_EXP <= 1024)
-  typedef uint_fast64_t npf_double_bin_t;
-  typedef int_fast16_t npf_ftoa_exp_t;
-#else
-  #error Unsupported width of the double type.
-#endif
-
-// The floating point conversion code works with an unsigned integer type of any size.
-#ifndef NANOPRINTF_CONVERSION_FLOAT_TYPE
-  #define NANOPRINTF_CONVERSION_FLOAT_TYPE unsigned int
-#endif
-typedef NANOPRINTF_CONVERSION_FLOAT_TYPE npf_ftoa_man_t;
-
-#if (NANOPRINTF_CONVERSION_BUFFER_SIZE <= UINT_FAST8_MAX) && (UINT_FAST8_MAX <= INT_MAX)
-  typedef uint_fast8_t npf_ftoa_dec_t;
-#else
-  typedef int npf_ftoa_dec_t;
-#endif
-
-enum {
-  NPF_DOUBLE_EXP_MASK = DBL_MAX_EXP * 2 - 1,
-  NPF_DOUBLE_EXP_BIAS = DBL_MAX_EXP - 1,
-  NPF_DOUBLE_MAN_BITS = DBL_MANT_DIG - 1,
-  NPF_DOUBLE_BIN_BITS = sizeof(npf_double_bin_t) * CHAR_BIT,
-  NPF_DOUBLE_SIGN_POS = sizeof(float) * CHAR_BIT - 1,
-  NPF_FTOA_MAN_BITS   = sizeof(npf_ftoa_man_t) * CHAR_BIT,
-  NPF_FTOA_SHIFT_BITS =
-    ((NPF_FTOA_MAN_BITS < DBL_MANT_DIG) ? NPF_FTOA_MAN_BITS : DBL_MANT_DIG) - 1
-};
-
-/* Generally, floating-point conversion implementations use
-   grisu2 (https://bit.ly/2JgMggX) and ryu (https://bit.ly/2RLXSg0) algorithms,
-   which are mathematically exact and fast, but require large lookup tables.
-
-   This implementation was inspired by Wojciech Muła's (zdjęcia@garnek.pl)
-   algorithm (http://0x80.pl/notesen/2015-12-29-float-to-string.html) and
-   extended further by adding dynamic scaling and configurable integer width by
-   Oskars Rubenis (https://github.com/Okarss). */
-
-static NPF_FORCE_INLINE npf_double_bin_t npf_double_to_int_rep(float f) {
-  // Union-cast is UB pre-C11 and in all C++; the compiler optimizes the code below.
-  npf_double_bin_t bin;
-  char const *src = (char const *)&f;
-  char *dst = (char *)&bin;
-  for (uint_fast8_t i = 0; i < sizeof(f); ++i) { dst[i] = src[i]; }
-  return bin;
-}
-
-static int npf_ftoa_rev(char *buf, npf_format_spec_t const *spec, float f) {
-  char const *ret = NULL;
-  npf_double_bin_t bin = npf_double_to_int_rep(f);
-
-  // Unsigned -> signed int casting is IB and can raise a signal but generally doesn't.
-  npf_ftoa_exp_t exp =
-    (npf_ftoa_exp_t)((npf_ftoa_exp_t)(bin >> NPF_DOUBLE_MAN_BITS) & NPF_DOUBLE_EXP_MASK);
-
-  bin &= ((npf_double_bin_t)0x1 << NPF_DOUBLE_MAN_BITS) - 1;
-  if (exp == (npf_ftoa_exp_t)NPF_DOUBLE_EXP_MASK) { // special value
-    ret = (bin) ? "NAN" : "FNI";
-    goto exit;
-  }
-  if (spec->prec > (NANOPRINTF_CONVERSION_BUFFER_SIZE - 2)) { goto exit; }
-  if (exp) { // normal number
-    bin |= (npf_double_bin_t)0x1 << NPF_DOUBLE_MAN_BITS;
-  } else { // subnormal number
-    ++exp;
-  }
-  exp = (npf_ftoa_exp_t)(exp - NPF_DOUBLE_EXP_BIAS);
-
-  uint_fast8_t carry; carry = 0;
-  npf_ftoa_dec_t end, dec; dec = (npf_ftoa_dec_t)spec->prec;
-  if (dec
-#if NANOPRINTF_USE_ALT_FORM_FLAG == 1
-      || spec->alt_form
-#endif
-  ) {
-    buf[dec++] = '.';
-  }
-
-  { // Integer part
-    npf_ftoa_man_t man_i;
-
-    if (exp >= 0) {
-      int_fast8_t shift_i =
-        (int_fast8_t)((exp > NPF_FTOA_SHIFT_BITS) ? (int)NPF_FTOA_SHIFT_BITS : exp);
-      npf_ftoa_exp_t exp_i = (npf_ftoa_exp_t)(exp - shift_i);
-      shift_i = (int_fast8_t)(NPF_DOUBLE_MAN_BITS - shift_i);
-      man_i = (npf_ftoa_man_t)(bin >> shift_i);
-
-      if (exp_i) {
-        if (shift_i) {
-          carry = (bin >> (shift_i - 1)) & 0x1;
-        }
-        exp = NPF_DOUBLE_MAN_BITS; // invalidate the fraction part
-      }
-
-      // Scale the exponent from base-2 to base-10.
-      for (; exp_i; --exp_i) {
-        if (!(man_i & ((npf_ftoa_man_t)0x1 << (NPF_FTOA_MAN_BITS - 1)))) {
-          man_i = (npf_ftoa_man_t)(man_i << 1);
-          man_i = (npf_ftoa_man_t)(man_i | carry); carry = 0;
-        } else {
-          if (dec >= NANOPRINTF_CONVERSION_BUFFER_SIZE) { goto exit; }
-          buf[dec++] = '0';
-          carry = (((uint_fast8_t)(man_i % 5) + carry) > 2);
-          man_i /= 5;
-        }
-      }
-    } else {
-      man_i = 0;
-    }
-    end = dec;
-
-    do { // Print the integer
-      if (end >= NANOPRINTF_CONVERSION_BUFFER_SIZE) { goto exit; }
-      buf[end++] = (char)('0' + (char)(man_i % 10));
-      man_i /= 10;
-    } while (man_i);
-  }
-
-  { // Fraction part
-    npf_ftoa_man_t man_f;
-    npf_ftoa_dec_t dec_f = (npf_ftoa_dec_t)spec->prec;
-
-    if (exp < NPF_DOUBLE_MAN_BITS) {
-      int_fast8_t shift_f = (int_fast8_t)((exp < 0) ? -1 : exp);
-      npf_ftoa_exp_t exp_f = (npf_ftoa_exp_t)(exp - shift_f);
-      npf_double_bin_t bin_f =
-        bin << ((NPF_DOUBLE_BIN_BITS - NPF_DOUBLE_MAN_BITS) + shift_f);
-
-      // This if-else statement can be completely optimized at compile time.
-      if (NPF_DOUBLE_BIN_BITS > NPF_FTOA_MAN_BITS) {
-        man_f = (npf_ftoa_man_t)(bin_f >> ((unsigned)(NPF_DOUBLE_BIN_BITS -
-                                                      NPF_FTOA_MAN_BITS) %
-                                           NPF_DOUBLE_BIN_BITS));
-        carry = (uint_fast8_t)((bin_f >> ((unsigned)(NPF_DOUBLE_BIN_BITS -
-                                                     NPF_FTOA_MAN_BITS - 1) %
-                                          NPF_DOUBLE_BIN_BITS)) & 0x1);
-      } else {
-        man_f = (npf_ftoa_man_t)((npf_ftoa_man_t)bin_f
-                                 << ((unsigned)(NPF_FTOA_MAN_BITS -
-                                                NPF_DOUBLE_BIN_BITS) % NPF_FTOA_MAN_BITS));
-        carry = 0;
-      }
-
-      // Scale the exponent from base-2 to base-10 and prepare the first digit.
-      for (uint_fast8_t digit = 0; dec_f && (exp_f < 4); ++exp_f) {
-        if ((man_f > ((npf_ftoa_man_t)-4 / 5)) || digit) {
-          carry = (uint_fast8_t)(man_f & 0x1);
-          man_f = (npf_ftoa_man_t)(man_f >> 1);
-        } else {
-          man_f = (npf_ftoa_man_t)(man_f * 5);
-          if (carry) { man_f = (npf_ftoa_man_t)(man_f + 3); carry = 0; }
-          if (exp_f < 0) {
-            buf[--dec_f] = '0';
-          } else {
-            ++digit;
-          }
-        }
-      }
-      man_f = (npf_ftoa_man_t)(man_f + carry);
-      carry = (exp_f >= 0);
-      dec = 0;
-    } else {
-      man_f = 0;
-    }
-
-    if (dec_f) {
-      // Print the fraction
-      for (;;) {
-        buf[--dec_f] = (char)('0' + (char)(man_f >> (NPF_FTOA_MAN_BITS - 4)));
-        man_f = (npf_ftoa_man_t)(man_f & ~((npf_ftoa_man_t)0xF << (NPF_FTOA_MAN_BITS - 4)));
-        if (!dec_f) { break; }
-        man_f = (npf_ftoa_man_t)(man_f * 10);
-      }
-      man_f = (npf_ftoa_man_t)(man_f << 4);
-    }
-    if (exp < NPF_DOUBLE_MAN_BITS) {
-      carry &= (uint_fast8_t)(man_f >> (NPF_FTOA_MAN_BITS - 1));
-    }
-  }
-
-  // Round the number
-  for (; carry; ++dec) {
-    if (dec >= NANOPRINTF_CONVERSION_BUFFER_SIZE) { goto exit; }
-    if (dec >= end) { buf[end++] = '0'; }
-    if (buf[dec] == '.') { continue; }
-    carry = (buf[dec] == '9');
-    buf[dec] = (char)(carry ? '0' : (buf[dec] + 1));
-  }
-
-  return (int)end;
-exit:
-  if (!ret) { ret = "RRE"; }
-  uint_fast8_t i;
-  for (i = 0; ret[i]; ++i) { buf[i] = (char)(ret[i] + spec->case_adjust); }
-  return -(int)i;
-}
+#include "format_float.h"
 
 #endif // NANOPRINTF_USE_FLOAT_FORMAT_SPECIFIERS
 
@@ -1034,14 +829,16 @@ int npf_vpprintf(npf_putc pc, void *pc_ctx, char const *format, va_list args) {
       case NPF_FMT_SPEC_CONV_FLOAT_SCI:
       case NPF_FMT_SPEC_CONV_FLOAT_SHORTEST:
       case NPF_FMT_SPEC_CONV_FLOAT_HEX: {
-        float val;
-        val = va_arg(args, double);
-
-        sign_c = (npf_double_to_int_rep(val) >> NPF_DOUBLE_SIGN_POS) ? '-' : fs.prepend;
-#if NANOPRINTF_USE_FIELD_WIDTH_FORMAT_SPECIFIERS == 1
-        zero = (val == 0.);
-#endif
-        cbuf_len = npf_ftoa_rev(cbuf, &fs, val);
+        union { long double ld; double d; unsigned char bytes[8]; } val;
+        int width;
+        if (fs.length_modifier == NPF_FMT_SPEC_LEN_MOD_LONG_DOUBLE) {
+          val.ld = va_arg(args, long double);
+          width = sizeof(val.ld);
+        } else {
+          val.d = va_arg(args, double);
+          width = sizeof(val.d);
+        }
+        cbuf_len = npf_ftoa_rev(cbuf, &fs, val.bytes, width, &sign_c);
         if (cbuf_len < 0) { // negative means text (not number), so ignore the '0' flag
            cbuf_len = -cbuf_len;
 #if NANOPRINTF_USE_FIELD_WIDTH_FORMAT_SPECIFIERS == 1

@@ -28,4 +28,6 @@ float tgammaf(float x) { /* Gamma function */
     return expf(lgammaf(x));
 }
 
+#ifndef AGON_WIDE
 double tgamma(double) __attribute__((alias("tgammaf")));
+#endif
