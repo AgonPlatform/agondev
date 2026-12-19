@@ -62,7 +62,7 @@ $(LIBAGON): $(OBJS) | $(RELEASE_LIB_DIR)
 
 # Float kernels rely on binary32 literals. Keep nexttowardf on the public
 # ABI because -mdouble=32 also narrows its long double argument.
-FLOAT_KERNELS := $(filter-out libm/nexttoward.c,$(filter libm/%,$(C_SRCS)))
+FLOAT_KERNELS := $(filter-out libmath/nexttoward.c,$(filter libmath/%,$(C_SRCS)))
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(@D)
 	$(CC) $(CCFLAGS) -DAGON_WIDE $(if $(filter $*.c,$(FLOAT_KERNELS)),-Xclang -mdouble=32) -c $< -o $@
@@ -101,5 +101,5 @@ check-libagon: $(LIBAGON) $(CHECK_MAIN) $(CHECK_SCRIPT)
 	    -T $(CHECK_SCRIPT) --oformat binary -o $(BUILD_DIR)/check-libagon/test.bin \
 	    $(CHECK_MAIN) --whole-archive $(LIBAGON) --no-whole-archive
 
-$(OBJS): Makefile $(TOOL_DIR)/ez80-none-elf-clang.cfg $(wildcard $(SRC_DIR)/softfloat/*.h $(SRC_DIR)/math64/*.h $(SRC_DIR)/libm/*.h $(RELEASE_INC_DIR)/*.h)
+$(OBJS): Makefile $(TOOL_DIR)/ez80-none-elf-clang.cfg $(wildcard $(SRC_DIR)/softfloat/*.h $(SRC_DIR)/libmath64/*.h $(SRC_DIR)/libmath/*.h $(RELEASE_INC_DIR)/*.h)
 $(BUILD_DIR)/libc/nanoprintf.o: $(SRC_DIR)/libc/nanoprintf.h $(SRC_DIR)/libc/format_float.h
