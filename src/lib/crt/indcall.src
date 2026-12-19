@@ -1,18 +1,7 @@
-; (c) Copyright 2001-2008 Zilog, Inc.
-;-------------------------------------------------------------------------
-; Indirect Call 
-; Input:
-;	Operand1: 
-;                 iy : 24 bit
-;
-; Output:
-; Registers Used:
-;-------------------------------------------------------------------------
-
-	.assume 	adl=1
-
-	.section	.text
-	.global	__indcall
+	.assume adl=1
+	.section .text
+	.global __indcall
+	.type __indcall, @function
 __indcall:
-        jp      (iy)
-
+	; The caller already stacked the return PC. Tail-call the IY target.
+	jp (iy)
