@@ -1,15 +1,22 @@
 # AGON dev C/C++ toolchain
 ## Status
-Beta
+Pre-release
 
 The toolchain is currently compiled for Linux (x86_64 / arm64) and MacOS (arm64) only. Windows is supported using WSL.
 
 ## Purpose
-To assemble a C/C++ toolchain, based on modern open-source software that can be ported to many platforms
+To assemble a C/C++ toolchain for the Agon, based on modern open-source software that can be ported to many platforms
 ## Installation guides
 - [Ubuntu Linux installation guide](docs/install-linux.md)
 - [MacOS installation guide](docs/install-mac.md)
 - [Windows (WSL) installation guide](docs/install-windows-wsl.md)
+
+## Agon-specific reference information
+- [Agon memory map](docs/memory_map.pdf)
+- [C/C++ Data types](docs/data-types.md)
+- [Calling C Functions from Assembly and Vice Versa](docs/zds-ez80acclaim-c-functions.pdf)
+- [eZ80F92 product specification](docs/ez80f92_datasheet.pdf)
+- [eZ80 CPU user manual](docs/ez80_cpu_datasheet.pdf)
 
 ## Project structure
 A minimum project consists of a Makefile and at least a single source file in the 'src' subdirectory:
@@ -58,7 +65,6 @@ Change directory to the root of your project, compile and link your program with
 make
 ```
 
-Agondev uses 32-bit `float` and 64-bit `double` and `long double`.
 Run `make` as usual. Rebuild existing project libraries for the new ABI.
 See the [precision guide](tests/precision/README.md) for details.
 
@@ -162,10 +168,6 @@ The compiled library must be manually copied to another project's lib directory 
 - GNU AS assembler, compiled to accept ez80 syntax and output ez80-none-elf objects. Please check the [official manual](https://sourceware.org/binutils/docs-2.25/as/index.html) for syntax and assembler directives
 - GNU LD linker, compiled to link ez80-none-elf objects
 - A significant portion of code from the [AgDev](https://github.com/pcawte/AgDev) toolchain, which is an extension of the [CEDev](https://ce-programming.github.io/toolchain/index.html) toolchain to target the Agon platform
-
-## Known limits
-- My LLVM fork (https://github.com/envenomator/llvm-project) it set up to never output the special 'JQ' meta mnemonic, that a back-end assembler can translate to either 'JR' or 'JP' depending on the distance. Any potential 'JQ' emits are always translated to 'JP', as the GNU Assembler doesn't support 'JQ'. I haven't seen any 'JQ' being emitted in any of my test; it may be that it's behaviour has changed somewhere in the past, however I'd like to make sure it never poses a problem with a GNU Assembler back-end. I do see that the LLVM compiler emits both 'JR' and 'JP' mnemonics where appropriate.
-
 
 ## Licenses and notices
 
