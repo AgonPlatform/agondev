@@ -1,7 +1,3 @@
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #ifndef _LIMITS_H
 #define _LIMITS_H
 
@@ -53,7 +49,3 @@ extern "C" {
 #define  ULLONG_WIDTH     __LLONG_WIDTH__
 
 #endif /* _LIMITS_H */
-
-#ifdef __cplusplus
-}
-#endif

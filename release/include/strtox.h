@@ -1,7 +1,3 @@
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * Copyright (C) 2015-2024 CE Programming
  * 
@@ -98,6 +94,10 @@ extern "C" {
 #include <errno.h>
 #include <stdint.h>
 #include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #if !STRTOX_SIGNED
 unsigned
@@ -217,8 +217,9 @@ STRTOX_TYPE STRTOX_NAME(const char *nptr, char **endptr, int base)
 
     return acc;
 }
-#endif
 
 #ifdef __cplusplus
 }
+#endif
+
 #endif

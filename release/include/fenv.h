@@ -15,10 +15,6 @@ extern volatile __fenv_t __fe_cur_env;
 #ifndef _FENV_H
 #define _FENV_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 enum {
     FE_DIVBYZERO  = 1 << 6,
 #define FE_DIVBYZERO  FE_DIVBYZERO
@@ -82,10 +78,6 @@ int fesetenv(const fenv_t *);
 
 int feupdateenv(const fenv_t *);
 #define feupdateenv(envp) (__fe_cur_env = (__fe_cur_env & FE_ALL_EXCEPT) | *(envp), 0)
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif
 

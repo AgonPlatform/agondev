@@ -1,7 +1,3 @@
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #ifndef _STDIO_H
 #define _STDIO_H
 
@@ -30,6 +26,8 @@ typedef struct
 #define stdout ((FILE*)2)
 #define stderr ((FILE*)3)
 */
+__BEGIN_DECLS
+
 extern FILE stdin[1];
 extern FILE stdout[1];
 extern FILE stderr[1];
@@ -47,8 +45,6 @@ extern FILE stderr[1];
 #ifndef SEEK_SET
 #define SEEK_SET  0
 #endif
-
-__BEGIN_DECLS
 
 FILE *fopen(const char *__restrict filename, const char *__restrict mode);
 
@@ -86,7 +82,7 @@ int remove(const char *fname);
 // Not part of stdio, but should have been
 unsigned int fgetsize(FILE *file); // Return the size of an opened file
 
-//void rewind(FILE *stream);
+void rewind(FILE *stream);
 
 /* standard impls */
 int getchar(void);
@@ -137,7 +133,3 @@ int ungetc(int c, FILE *stream);
 __END_DECLS
 
 #endif /* _STDIO_H */
-
-#ifdef __cplusplus
-}
-#endif

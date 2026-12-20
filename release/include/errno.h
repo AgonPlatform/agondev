@@ -1,7 +1,3 @@
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #ifndef _ERRNO_H
 #define _ERRNO_H
 
@@ -25,7 +21,15 @@ extern "C" {
 #define EMFILE 			15		// “Too many open files.” The current process has too many files open and can’t open any more. Duplicate descriptors do count toward this limit.
 #define EOPNOTSUPP		16		// The operation you requested is not supported. Some socket functions don’t make sense for all types of sockets, and others may not be implemented for all communications protocols. On GNU/Hurd systems, this error can happen for many calls when the object does not support the particular operation; it is a generic indication that the server knows nothing to do for that call.
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int errno;
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _ERRNO_H */
 
@@ -498,6 +502,3 @@ Macro: int EHWPOISON
 “Memory page has hardware error.”
 
 */
-#ifdef __cplusplus
-}
-#endif

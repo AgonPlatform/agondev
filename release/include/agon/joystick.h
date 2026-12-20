@@ -1,7 +1,3 @@
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #ifndef _JOYSTICK_H
 #define _JOYSTICK_H
 
@@ -21,6 +17,10 @@ extern "C" {
 #define joystick1_BUTTON1(buttons)    (!((buttons) & (1U << (13))))
 #define joystick2_BUTTON2(buttons)    (!((buttons) & (1U << (14))))
 #define joystick1_BUTTON2(buttons)    (!((buttons) & (1U << (15))))
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 uint16_t getJoystickButtons(void); // Get state for all joy1/joy2 buttons
 // BIT JOYSTICK BUTTON
@@ -43,8 +43,8 @@ uint16_t getJoystickButtons(void); // Get state for all joy1/joy2 buttons
 
 void resetJoysticks(void); // Resets all joystick pins as input pin, leave other portD pins as-is
 
-#endif
-
 #ifdef __cplusplus
 }
+#endif
+
 #endif

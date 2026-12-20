@@ -1,7 +1,3 @@
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /*
  * Title:			AGON MOS - MOS C header interface
  * Author:			Jeroen Venema
@@ -236,6 +232,10 @@ typedef struct {
 	uint16_t mouseYDelta;
 } SYSVAR;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern volatile SYSVAR *sys_vars;  // set at startup by crt0.s
 
 // UART settings for open_UART1
@@ -337,10 +337,6 @@ typedef struct {
 	uint32_t	winsect;		/* Current sector appearing in the win[] */
 	uint8_t	    win[FF_MAX_SS];	/* Disk access window for Directory, FAT (and file data at tiny cfg) */
 } FATFS;
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 // Generic IO
 extern int   putch(int a);
@@ -499,7 +495,3 @@ extern uint8_t  ffs_flseek_p(FIL *fh, uint32_t *offset); // MOS 3.0+, returns st
 #endif
 
 #endif // _MOS_H
-
-#ifdef __cplusplus
-}
-#endif
