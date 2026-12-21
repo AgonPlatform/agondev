@@ -17,7 +17,7 @@
 
         float cosf(float x)
 {
-        float y[2],z=0.0;
+        float y[2],z=0.0f;
         int32_t n,ix;
 
         GET_FLOAT_WORD(ix,x);
@@ -41,8 +41,3 @@
             }
         }
 }
-
-
-#ifndef AGON_WIDE
-double cos(double) __attribute__((alias("cosf")));
-#endif

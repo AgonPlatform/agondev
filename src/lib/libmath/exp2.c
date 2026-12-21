@@ -1,10 +1,6 @@
-#include <math.h>
+#include "fdlibm.h"
 
 float exp2f(float x)
 {
-    return expf(x * (float)M_LN2);
+    return expf(x * AGON_LN2_F);
 }
-
-#ifndef AGON_WIDE
-double exp2(double) __attribute__((alias("exp2f")));
-#endif

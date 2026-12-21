@@ -27,7 +27,3 @@ int ilogbf(float x)
     feraiseexcept(FE_INVALID);
     return FP_ILOGB0;
 }
-
-#ifndef AGON_WIDE
-int ilogb(double) __attribute__((alias("ilogbf")));
-#endif

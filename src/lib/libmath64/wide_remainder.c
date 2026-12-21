@@ -5,6 +5,4 @@ long double remainderl(long double x, long double y)
     return (Wide){.bits=f64_rem((Wide){.f=x}.bits, (Wide){.f=y}.bits)}.f;
 }
 
-#ifdef AGON_WIDE
 double remainder(double, double) __attribute__((alias("remainderl")));
-#endif

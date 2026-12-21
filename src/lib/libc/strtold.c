@@ -164,6 +164,4 @@ long double strtold(const char *start,char **end)
     return neg ? -result : result;
 }
 
-#ifdef AGON_WIDE
 double strtod(const char *,char **) __attribute__((alias("strtold")));
-#endif

@@ -16,22 +16,22 @@
 #include "fdlibm.h"
 
 static const float
-one =  1.0000000000e+00, /* 0x3F800000L */
-huge =  1.000e+30,
+one =  1.0000000000e+00f, /* 0x3F800000L */
+huge =  1.000e+30f,
 pio2_hi = 1.57079637050628662109375f,
 pio2_lo = -4.37113900018624283e-8f,
 pio4_hi = 0.785398185253143310546875f,
         /* coefficient for R(x^2) */
-pS0 =  1.6666667163e-01, /* 0x3e2aaaabL */
-pS1 = -3.2556581497e-01, /* 0xbea6b090L */
-pS2 =  2.0121252537e-01, /* 0x3e4e0aa8L */
-pS3 = -4.0055535734e-02, /* 0xbd241146L */
-pS4 =  7.9153501429e-04, /* 0x3a4f7f04L */
-pS5 =  3.4793309169e-05, /* 0x3811ef08L */
-qS1 = -2.4033949375e+00, /* 0xc019d139L */
-qS2 =  2.0209457874e+00, /* 0x4001572dL */
-qS3 = -6.8828397989e-01, /* 0xbf303361L */
-qS4 =  7.7038154006e-02; /* 0x3d9dc62eL */
+pS0 =  1.6666667163e-01f, /* 0x3e2aaaabL */
+pS1 = -3.2556581497e-01f, /* 0xbea6b090L */
+pS2 =  2.0121252537e-01f, /* 0x3e4e0aa8L */
+pS3 = -4.0055535734e-02f, /* 0xbd241146L */
+pS4 =  7.9153501429e-04f, /* 0x3a4f7f04L */
+pS5 =  3.4793309169e-05f, /* 0x3811ef08L */
+qS1 = -2.4033949375e+00f, /* 0xc019d139L */
+qS2 =  2.0209457874e+00f, /* 0x4001572dL */
+qS3 = -6.8828397989e-01f, /* 0xbf303361L */
+qS4 =  7.7038154006e-02f; /* 0x3d9dc62eL */
 
         float asinf(float x)
 {
@@ -57,13 +57,13 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62eL */
         }
         /* 1> |x|>= 0.5 */
         w = one-fabsf(x);
-        t = w*(float)0.5;
+        t = w*(float)0.5f;
         p = t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))));
         q = one+t*(qS1+t*(qS2+t*(qS3+t*qS4)));
         s = sqrtf(t);
         if(ix>=0x3F79999AL) { 	/* if |x| > 0.975 */
             w = p/q;
-            t = pio2_hi-((float)2.0*(s+s*w)-pio2_lo);
+            t = pio2_hi-((float)2.0f*(s+s*w)-pio2_lo);
         } else {
             int32_t iw;
             w  = s;
@@ -71,13 +71,9 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62eL */
             SET_FLOAT_WORD(w,iw&0xfffff000L);
             c  = (t-w*w)/(s+w);
             r  = p/q;
-            p  = (float)2.0*s*r-(pio2_lo-(float)2.0*c);
-            q  = pio4_hi-(float)2.0*w;
+            p  = (float)2.0f*s*r-(pio2_lo-(float)2.0f*c);
+            q  = pio4_hi-(float)2.0f*w;
             t  = pio4_hi-(p-q);
         }
         if(hx>0) return t; else return -t;
 }
-
-#ifndef AGON_WIDE
-double asin(double) __attribute__((alias("asinf")));
-#endif

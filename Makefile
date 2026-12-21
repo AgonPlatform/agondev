@@ -60,12 +60,9 @@ $(LIBAGON): $(OBJS) | $(RELEASE_LIB_DIR)
 	@$(RM) -f $(LIBAGON)
 	$(AR) $(ARFLAGS) $(LIBAGON) $(OBJS)
 
-# Float kernels rely on binary32 literals. Keep nexttowardf on the public
-# ABI because -mdouble=32 also narrows its long double argument.
-FLOAT_KERNELS := $(filter-out libmath/nexttoward.c,$(filter libmath/%,$(C_SRCS)))
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(@D)
-	$(CC) $(CCFLAGS) -DAGON_WIDE $(if $(filter $*.c,$(FLOAT_KERNELS)),-Xclang -mdouble=32) -c $< -o $@
+	$(CC) $(CCFLAGS) -c $< -o $@
 # Rule for assembling all .src files
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.src
 	@mkdir -p $(@D)

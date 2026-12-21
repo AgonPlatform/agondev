@@ -110,6 +110,4 @@ QUICKREF
         }
 }
 
-#ifdef AGON_WIDE
 double sin(double) __attribute__((alias("sinl")));
-#endif

@@ -118,6 +118,4 @@
         } else return w;
 }
 
-#ifdef AGON_WIDE
 double hypot(double, double) __attribute__((alias("hypotl")));
-#endif

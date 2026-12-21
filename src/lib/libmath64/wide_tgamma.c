@@ -27,6 +27,4 @@
                 y = -y;
         return y;
 }
-#ifdef AGON_WIDE
 double tgamma(double) __attribute__((alias("tgammal")));
-#endif

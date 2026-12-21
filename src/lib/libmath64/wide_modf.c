@@ -7,6 +7,4 @@ long double modfl(long double x, long double * y)
     return copysignl(x-*y,x);
 }
 
-#ifdef AGON_WIDE
 double modf(double, double *) __attribute__((alias("modfl")));
-#endif

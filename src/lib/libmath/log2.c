@@ -1,10 +1,6 @@
-#include <math.h>
+#include "fdlibm.h"
 
 float log2f(float x)
 {
-    return logf(x) * (float)(1 / M_LN2);
+    return logf(x) * (1.0f / AGON_LN2_F);
 }
-
-#ifndef AGON_WIDE
-double log2(double) __attribute__((alias("log2f")));
-#endif

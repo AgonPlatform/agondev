@@ -16,7 +16,3 @@ float frexpf(float x, int *exponent)
     v.u = (v.u & 0x807fffffUL) | 0x3f000000UL;
     return v.f;
 }
-
-#ifndef AGON_WIDE
-double frexp(double x, int *exponent) __attribute__((alias("frexpf")));
-#endif

@@ -5,6 +5,4 @@ long double fabsl(long double x)
     return (Wide){.bits=(Wide){.f=x}.bits & 0x7fffffffffffffffULL}.f;
 }
 
-#ifdef AGON_WIDE
 double fabs(double) __attribute__((alias("fabsl")));
-#endif

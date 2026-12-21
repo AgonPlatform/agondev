@@ -72,6 +72,4 @@
         }
 }
 
-#ifdef AGON_WIDE
 double cos(double) __attribute__((alias("cosl")));
-#endif

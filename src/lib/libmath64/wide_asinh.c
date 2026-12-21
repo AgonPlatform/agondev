@@ -85,6 +85,4 @@ huge=  1.00000000000000000000e+300;
         if(hx>0) return w; else return -w;
 }
 
-#ifdef AGON_WIDE
 double asinh(double) __attribute__((alias("asinhl")));
-#endif

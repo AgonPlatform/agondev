@@ -340,10 +340,6 @@ sb7  = -2.24409524465858183362e+01; /* 0xC03670E2, 0x42712D62 */
         }
 }
 
-#ifdef AGON_WIDE
 double erf(double) __attribute__((alias("erfl")));
-#endif
 
-#ifdef AGON_WIDE
 double erfc(double) __attribute__((alias("erfcl")));
-#endif

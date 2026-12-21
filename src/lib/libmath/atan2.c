@@ -17,12 +17,12 @@
 #include "fdlibm.h"
 
 static const float
-tiny  = 1.0e-30,
-zero  = 0.0,
-pi_o_4  = 7.8539818525e-01, /* 0x3f490fdbL */
-pi_o_2  = 1.5707963705e+00, /* 0x3fc90fdbL */
-pi      = 3.1415927410e+00,  /* 0x40490fdbL */
-pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2eL */
+tiny  = 1.0e-30f,
+zero  = 0.0f,
+pi_o_4  = 7.8539818525e-01f, /* 0x3f490fdbL */
+pi_o_2  = 1.5707963705e+00f, /* 0x3fc90fdbL */
+pi      = 3.1415927410e+00f,  /* 0x40490fdbL */
+pi_lo   = -8.7422776573e-08f; /* 0xb3bbbd2eL */
 
         float atan2f(float y, float x)
 {
@@ -57,8 +57,8 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2eL */
                 switch(m) {
                     case 0: return  pi_o_4+tiny;/* atan(+INF,+INF) */
                     case 1: return -pi_o_4-tiny;/* atan(-INF,+INF) */
-                    case 2: return  (float)3.0*pi_o_4+tiny;/*atan(+INF,-INF)*/
-                    case 3: return (float)-3.0*pi_o_4-tiny;/*atan(-INF,-INF)*/
+                    case 2: return  (float)3.0f*pi_o_4+tiny;/*atan(+INF,-INF)*/
+                    case 3: return (float)-3.0f*pi_o_4-tiny;/*atan(-INF,-INF)*/
                 }
             } else {
                 switch(m) {
@@ -74,8 +74,8 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2eL */
 
     /* compute y/x */
         k = (iy-ix)>>23;
-        if(k > 60) z=pi_o_2+(float)0.5*pi_lo; 	/* |y/x| >  2**60 */
-        else if(hx<0&&k<-60) z=0.0; 	/* |y|/x < -2**60 */
+        if(k > 60) z=pi_o_2+(float)0.5f*pi_lo; 	/* |y/x| >  2**60 */
+        else if(hx<0&&k<-60) z=0.0f; 	/* |y|/x < -2**60 */
         else z=atanf(fabsf(y/x));	/* safe to do y/x */
         switch (m) {
             case 0: return       z  ;	/* atan(+,+) */
@@ -90,7 +90,3 @@ pi_lo   = -8.7422776573e-08; /* 0xb3bbbd2eL */
                     return  (z-pi_lo)-pi;/* atan(-,-) */
         }
 }
-
-#ifndef AGON_WIDE
-double atan2(double, double) __attribute__((alias("atan2f")));
-#endif

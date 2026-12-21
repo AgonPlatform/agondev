@@ -56,6 +56,4 @@ ln2     = 6.93147180559945286227e-01;  /* 0x3FE62E42, 0xFEFA39EF */
         }
 }
 
-#ifdef AGON_WIDE
 double acosh(double) __attribute__((alias("acoshl")));
-#endif

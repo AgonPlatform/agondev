@@ -305,6 +305,4 @@ ivln2_l  =  1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
         return sign*z;
 }
 
-#ifdef AGON_WIDE
 double pow(double, double) __attribute__((alias("powl")));
-#endif

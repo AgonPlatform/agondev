@@ -202,6 +202,4 @@ fixup:
         *quo = (sxy ? -q : q);
         return x;
 }
-#ifdef AGON_WIDE
 double remquo(double, double, int *) __attribute__((alias("remquol")));
-#endif

@@ -10,6 +10,4 @@ long double ldexpl(long double x, int y)
     return x*(Wide){.bits=(uint64_t)(y+1023)<<52}.f;
 }
 
-#ifdef AGON_WIDE
 double ldexp(double, int) __attribute__((alias("ldexpl")));
-#endif

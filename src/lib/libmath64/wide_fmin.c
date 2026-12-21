@@ -8,6 +8,4 @@ long double fminl(long double x, long double y)
     return x<y ? x : y;
 }
 
-#ifdef AGON_WIDE
 double fmin(double, double) __attribute__((alias("fminl")));
-#endif

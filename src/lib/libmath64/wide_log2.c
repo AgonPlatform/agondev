@@ -71,6 +71,4 @@ C99, POSIX, System V Interface Definition (Issue 6).
   return (logl(x) / M_LN2);
 }
 
-#ifdef AGON_WIDE
 double log2(double) __attribute__((alias("log2l")));
-#endif

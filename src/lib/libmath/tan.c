@@ -17,7 +17,7 @@
 
         float tanf(float x)
 {
-        float y[2],z=0.0;
+        float y[2],z=0.0f;
         int32_t n,ix;
 
         GET_FLOAT_WORD(ix,x);
@@ -36,8 +36,3 @@
                                                               -1 -- n odd */
         }
 }
-
-
-#ifndef AGON_WIDE
-double tan(double) __attribute__((alias("tanf")));
-#endif

@@ -128,6 +128,4 @@ static const long double zero   =  0.0;
         }
 }
 
-#ifdef AGON_WIDE
 double log(double) __attribute__((alias("logl")));
-#endif

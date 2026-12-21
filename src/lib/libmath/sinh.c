@@ -15,7 +15,7 @@
 
 #include "fdlibm.h"
 
-static const float one = 1.0, shuge = 1.0e37;
+static const float one = 1.0f, shuge = 1.0e37f;
 
         float sinhf(float x)
 {
@@ -28,14 +28,14 @@ static const float one = 1.0, shuge = 1.0e37;
     /* x is INF or NaN */
         if(!FLT_UWORD_IS_FINITE(ix)) return x+x;
 
-        h = 0.5;
+        h = 0.5f;
         if (jx<0) h = -h;
     /* |x| in [0,22], return sign(x)*0.5*(E+E/(E+1))) */
         if (ix < 0x41b00000L) {		/* |x|<22 */
             if (ix<0x31800000L) 		/* |x|<2**-28 */
                 if(shuge+x>one) return x;/* sinh(tiny) = tiny with inexact */
             t = expm1f(fabsf(x));
-            if(ix<0x3f800000L) return h*((float)2.0*t-t*t/(t+one));
+            if(ix<0x3f800000L) return h*((float)2.0f*t-t*t/(t+one));
             return h*(t+t/(t+one));
         }
 
@@ -44,7 +44,7 @@ static const float one = 1.0, shuge = 1.0e37;
 
     /* |x| in [log(maxdouble), overflowthresold] */
         if (ix<=FLT_UWORD_LOG_2MAX) {
-            w = expf((float)0.5*fabsf(x));
+            w = expf((float)0.5f*fabsf(x));
             t = h*w;
             return t*w;
         }
@@ -52,7 +52,3 @@ static const float one = 1.0, shuge = 1.0e37;
     /* |x| > overflowthresold, sinh(x) overflow */
         return x*shuge;
 }
-
-#ifndef AGON_WIDE
-double sinh(double) __attribute__((alias("sinhf")));
-#endif

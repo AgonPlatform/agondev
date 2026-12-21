@@ -9,6 +9,4 @@ int ilogbl(long double x)
     return e-1;
 }
 
-#ifdef AGON_WIDE
 int ilogb(double) __attribute__((alias("ilogbl")));
-#endif

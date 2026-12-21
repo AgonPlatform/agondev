@@ -250,6 +250,4 @@ Q5  =  -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
         return y;
 }
 
-#ifdef AGON_WIDE
 double expm1(double) __attribute__((alias("expm1l")));
-#endif

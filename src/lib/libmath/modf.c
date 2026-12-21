@@ -8,7 +8,3 @@ float modff(float x, float *whole)
         return copysignf(0, x);
     return copysignf(x - *whole, x);
 }
-
-#ifndef AGON_WIDE
-double modf(double x, double *whole) __attribute__((alias("modff")));
-#endif

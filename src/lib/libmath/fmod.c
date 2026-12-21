@@ -11,7 +11,3 @@ float fmodf(float x, float y)
         return r.f + copysignf(y, x);
     return r.f;
 }
-
-#ifndef AGON_WIDE
-double fmod(double x, double y) __attribute__((alias("fmodf")));
-#endif

@@ -79,6 +79,4 @@ static const long double one = 1.0, half=0.5;
         return __math_oflow(0);
 }
 
-#ifdef AGON_WIDE
 double cosh(double) __attribute__((alias("coshl")));
-#endif

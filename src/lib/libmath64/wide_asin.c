@@ -107,6 +107,4 @@ qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
         if(hx>0) return t; else return -t;
 }
 
-#ifdef AGON_WIDE
 double asin(double) __attribute__((alias("asinl")));
-#endif

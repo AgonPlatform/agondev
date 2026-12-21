@@ -105,6 +105,4 @@ static const volatile long double one=1.0, two=2.0, tiny = 1.0e-300;
         return (jx>=0)? z: -z;
 }
 
-#ifdef AGON_WIDE
 double tanh(double) __attribute__((alias("tanhl")));
-#endif

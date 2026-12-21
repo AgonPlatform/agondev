@@ -7,7 +7,3 @@ float floorf(float x)
     Value result = {.bits = f32_roundToInt(input.bits, softfloat_round_min, false)};
     return result.f;
 }
-
-#ifndef AGON_WIDE
-double floor(double) __attribute__((alias("floorf")));
-#endif

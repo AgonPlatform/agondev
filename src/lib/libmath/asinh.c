@@ -16,9 +16,9 @@
 #include "fdlibm.h"
 
 static const float
-one =  1.0000000000e+00, /* 0x3F800000 */
-ln2 =  6.9314718246e-01, /* 0x3f317218 */
-huge=  1.0000000000e+30;
+one =  1.0000000000e+00f, /* 0x3F800000 */
+ln2 =  6.9314718246e-01f, /* 0x3f317218 */
+huge=  1.0000000000e+30f;
 
         float asinhf(float x)
 {
@@ -34,14 +34,10 @@ huge=  1.0000000000e+30;
             w = logf(fabsf(x))+ln2;
         } else if (ix>0x40000000) {     /* 2**28 > |x| > 2.0 */
             t = fabsf(x);
-            w = logf((float)2.0*t+one/(sqrtf(x*x+one)+t));
+            w = logf((float)2.0f*t+one/(sqrtf(x*x+one)+t));
         } else {                /* 2.0 > |x| > 2**-28 */
             t = x*x;
             w =log1pf(fabsf(x)+t/(one+sqrtf(one+t)));
         }
         if(hx>0) return w; else return -w;
 }
-
-#ifndef AGON_WIDE
-double asinh(double) __attribute__((alias("asinhf")));
-#endif

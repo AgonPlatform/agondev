@@ -16,9 +16,9 @@
 
 #include "fdlibm.h"
 
-static const float one = 1.0, huge = 1e30;
+static const float one = 1.0f, huge = 1e30f;
 
-static const float zero = 0.0;
+static const float zero = 0.0f;
 
         float atanhf(float x)
 {
@@ -34,12 +34,8 @@ static const float zero = 0.0;
         SET_FLOAT_WORD(x,ix);
         if(ix<0x3f000000) {             /* x < 0.5 */
             t = x+x;
-            t = (float)0.5*log1pf(t+t*x/(one-x));
+            t = (float)0.5f*log1pf(t+t*x/(one-x));
         } else
-            t = (float)0.5*log1pf((x+x)/(one-x));
+            t = (float)0.5f*log1pf((x+x)/(one-x));
         if(hx>=0) return t; else return -t;
 }
-
-#ifndef AGON_WIDE
-double atanh(double) __attribute__((alias("atanhf")));
-#endif

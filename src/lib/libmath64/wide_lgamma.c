@@ -300,6 +300,4 @@ static const long double zero=  0.00000000000000000000e+00;
 
 long double lgammal(long double x) { int sign; return lgamma_r(x,&sign); }
 
-#ifdef AGON_WIDE
 double lgamma(double) __attribute__((alias("lgammal")));
-#endif

@@ -17,20 +17,20 @@
 
 
 static const float
-one	= 1.0,
-halF[2]	= {0.5,-0.5,},
-huge	= 1.0e+30,
-twom100 = 7.8886090522e-31,      /* 2**-100=0x0d800000L */
-ln2HI[2]   ={ 6.9313812256e-01,		/* 0x3f317180L */
-             -6.9313812256e-01,},	/* 0xbf317180L */
-ln2LO[2]   ={ 9.0580006145e-06,  	/* 0x3717f7d1L */
-             -9.0580006145e-06,},	/* 0xb717f7d1L */
-invln2 =  1.4426950216e+00, 		/* 0x3fb8aa3bL */
-P1   =  1.6666667163e-01, /* 0x3e2aaaabL */
-P2   = -2.7777778450e-03, /* 0xbb360b61L */
-P3   =  6.6137559770e-05, /* 0x388ab355L */
-P4   = -1.6533901999e-06, /* 0xb5ddea0eL */
-P5   =  4.1381369442e-08; /* 0x3331bb4cL */
+one	= 1.0f,
+halF[2]	= {0.5f,-0.5f,},
+huge	= 1.0e+30f,
+twom100 = 7.8886090522e-31f,      /* 2**-100=0x0d800000L */
+ln2HI[2]   ={ 6.9313812256e-01f,		/* 0x3f317180L */
+             -6.9313812256e-01f,},	/* 0xbf317180L */
+ln2LO[2]   ={ 9.0580006145e-06f,  	/* 0x3717f7d1L */
+             -9.0580006145e-06f,},	/* 0xb717f7d1L */
+invln2 =  1.4426950216e+00f, 		/* 0x3fb8aa3bL */
+P1   =  1.6666667163e-01f, /* 0x3e2aaaabL */
+P2   = -2.7777778450e-03f, /* 0xbb360b61L */
+P3   =  6.6137559770e-05f, /* 0x388ab355L */
+P4   = -1.6533901999e-06f, /* 0xb5ddea0eL */
+P5   =  4.1381369442e-08f; /* 0x3331bb4cL */
 
         float expf(float x)	/* default IEEE double exp */
 {
@@ -46,7 +46,7 @@ P5   =  4.1381369442e-08; /* 0x3331bb4cL */
         if(FLT_UWORD_IS_NAN(hx))
             return x+x;	 	/* NaN */
         if(FLT_UWORD_IS_INFINITE(hx))
-            return (xsb==0)? x:0.0;		/* exp(+-inf)={inf,0} */
+            return (xsb==0)? x:0.0f;		/* exp(+-inf)={inf,0} */
         if(sx > FLT_UWORD_LOG_MAX)
             return __math_oflowf(0); /* overflow */
         if(sx < 0 && hx > FLT_UWORD_LOG_MIN)
@@ -71,8 +71,8 @@ P5   =  4.1381369442e-08; /* 0x3331bb4cL */
     /* x is now in primary range */
         t  = x*x;
         c  = x - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))));
-        if(k==0) 	return one-((x*c)/(c-(float)2.0)-x);
-        else 		y = one-((lo-(x*c)/((float)2.0-c))-hi);
+        if(k==0) 	return one-((x*c)/(c-(float)2.0f)-x);
+        else 		y = one-((lo-(x*c)/((float)2.0f-c))-hi);
         if(k >= -125) {
             uint32_t hy;
             GET_FLOAT_WORD(hy,y);
@@ -85,7 +85,3 @@ P5   =  4.1381369442e-08; /* 0x3331bb4cL */
             return y*twom100;
         }
 }
-
-#ifndef AGON_WIDE
-double exp(double) __attribute__((alias("expf")));
-#endif

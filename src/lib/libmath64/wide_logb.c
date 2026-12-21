@@ -7,6 +7,4 @@ long double logbl(long double x)
     return ilogbl(x);
 }
 
-#ifdef AGON_WIDE
 double logb(double) __attribute__((alias("logbl")));
-#endif

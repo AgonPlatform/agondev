@@ -6,6 +6,4 @@ long double copysignl(long double x, long double y)
     return (Wide){.bits=((Wide){.f=x}.bits & ~sign) | ((Wide){.f=y}.bits & sign)}.f;
 }
 
-#ifdef AGON_WIDE
 double copysign(double, double) __attribute__((alias("copysignl")));
-#endif

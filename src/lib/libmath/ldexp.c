@@ -24,7 +24,3 @@ float ldexpf(float x, int n)
     }
     return x * (Value){.u = (uint32_t)(n + 127) << 23}.f;
 }
-
-#ifndef AGON_WIDE
-double ldexp(double x, int n) __attribute__((alias("ldexpf")));
-#endif

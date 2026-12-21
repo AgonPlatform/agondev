@@ -97,6 +97,4 @@ qS4 =  7.70381505559019352791e-02; /* 0x3FB3B8C5, 0xB12E9282 */
         }
 }
 
-#ifdef AGON_WIDE
 double acos(double) __attribute__((alias("acosl")));
-#endif

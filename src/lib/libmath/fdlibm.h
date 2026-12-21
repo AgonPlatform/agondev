@@ -3,6 +3,11 @@
 #include <stdint.h>
 #include <math.h>
 
+/* Single-precision counterparts of the public double constants. */
+#define AGON_LN2_F      0.69314718055994530942f
+#define AGON_PI_F       3.14159265358979323846f
+#define AGON_LOG_2PI_F  1.83787706640934548f
+
 typedef union { float value; uint32_t word; } FloatWord;
 #define GET_FLOAT_WORD(i,x) ((i) = (FloatWord){.value=(x)}.word)
 #define SET_FLOAT_WORD(x,i) ((x) = (FloatWord){.word=(i)}.value)

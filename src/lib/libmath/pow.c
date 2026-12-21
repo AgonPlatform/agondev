@@ -17,35 +17,35 @@
 
 
 static const float
-bp[] = {1.0, 1.5,},
-dp_h[] = { 0.0, 5.84960938e-01,}, /* 0x3f15c000L */
-dp_l[] = { 0.0, 1.56322085e-06,}, /* 0x35d1cfdcL */
-zero    =  0.0,
-one	=  1.0,
-two	=  2.0,
-two24	=  16777216.0,	/* 0x4b800000L */
+bp[] = {1.0f, 1.5f,},
+dp_h[] = { 0.0f, 5.84960938e-01f,}, /* 0x3f15c000L */
+dp_l[] = { 0.0f, 1.56322085e-06f,}, /* 0x35d1cfdcL */
+zero    =  0.0f,
+one	=  1.0f,
+two	=  2.0f,
+two24	=  16777216.0f,	/* 0x4b800000L */
         /* poly coefs for (3/2)*(log(x)-2s-2/3*s**3 */
-L1  =  6.0000002384e-01, /* 0x3f19999aL */
-L2  =  4.2857143283e-01, /* 0x3edb6db7L */
-L3  =  3.3333334327e-01, /* 0x3eaaaaabL */
-L4  =  2.7272811532e-01, /* 0x3e8ba305L */
-L5  =  2.3066075146e-01, /* 0x3e6c3255L */
-L6  =  2.0697501302e-01, /* 0x3e53f142L */
-P1   =  1.6666667163e-01, /* 0x3e2aaaabL */
-P2   = -2.7777778450e-03, /* 0xbb360b61L */
-P3   =  6.6137559770e-05, /* 0x388ab355L */
-P4   = -1.6533901999e-06, /* 0xb5ddea0eL */
-P5   =  4.1381369442e-08, /* 0x3331bb4cL */
-lg2  =  6.9314718246e-01, /* 0x3f317218L */
-lg2_h  =  6.93145752e-01, /* 0x3f317200L */
-lg2_l  =  1.42860654e-06, /* 0x35bfbe8cL */
-ovt =  4.2995665694e-08, /* -(128-log2(ovfl+.5ulp)) */
-cp    =  9.6179670095e-01, /* 0x3f76384fL =2/(3ln2) */
+L1  =  6.0000002384e-01f, /* 0x3f19999aL */
+L2  =  4.2857143283e-01f, /* 0x3edb6db7L */
+L3  =  3.3333334327e-01f, /* 0x3eaaaaabL */
+L4  =  2.7272811532e-01f, /* 0x3e8ba305L */
+L5  =  2.3066075146e-01f, /* 0x3e6c3255L */
+L6  =  2.0697501302e-01f, /* 0x3e53f142L */
+P1   =  1.6666667163e-01f, /* 0x3e2aaaabL */
+P2   = -2.7777778450e-03f, /* 0xbb360b61L */
+P3   =  6.6137559770e-05f, /* 0x388ab355L */
+P4   = -1.6533901999e-06f, /* 0xb5ddea0eL */
+P5   =  4.1381369442e-08f, /* 0x3331bb4cL */
+lg2  =  6.9314718246e-01f, /* 0x3f317218L */
+lg2_h  =  6.93145752e-01f, /* 0x3f317200L */
+lg2_l  =  1.42860654e-06f, /* 0x35bfbe8cL */
+ovt =  4.2995665694e-08f, /* -(128-log2(ovfl+.5ulp)) */
+cp    =  9.6179670095e-01f, /* 0x3f76384fL =2/(3ln2) */
 cp_h  =  9.6191406250e-01f, /* 0x3f764000L =12b of cp */
 cp_l  = -1.1736857402e-04f, /* 0xb8f623c6L =tail of cp_h */
-ivln2    =  1.4426950216e+00, /* 0x3fb8aa3bL =1/ln2 */
-ivln2_h  =  1.4426879883e+00, /* 0x3fb8aa00L =16b 1/ln2*/
-ivln2_l  =  7.0526075433e-06; /* 0x36eca570L =1/ln2 tail*/
+ivln2    =  1.4426950216e+00f, /* 0x3fb8aa3bL =1/ln2 */
+ivln2_h  =  1.4426879883e+00f, /* 0x3fb8aa00L =16b 1/ln2*/
+ivln2_l  =  7.0526075433e-06f; /* 0x36eca570L =1/ln2 tail*/
 
         float powf(float x, float y)
 {
@@ -129,7 +129,7 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570L =1/ln2 tail*/
         /* now |1-x| is tiny <= 2**-20, suffice to compute
            log(x) by x-x^2/2+x^3/3-x^4/4 */
             t = ax-1;		/* t has 20 trailing zeros */
-            w = (t*t)*((float)0.5-t*((float)0.333333333333-t*(float)0.25));
+            w = (t*t)*((float)0.5f-t*((float)0.333333333333f-t*(float)0.25f));
             u = ivln2_h*t;	/* ivln2_h has 16 sig. bits */
             v = t*ivln2_l-w*ivln2;
             t1 = u+v;
@@ -168,10 +168,10 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570L =1/ln2 tail*/
             r = s2*s2*(L1+s2*(L2+s2*(L3+s2*(L4+s2*(L5+s2*L6)))));
             r += s_l*(s_h+s);
             s2  = s_h*s_h;
-            t_h = (float)3.0+s2+r;
+            t_h = (float)3.0f+s2+r;
             GET_FLOAT_WORD(is,t_h);
             SET_FLOAT_WORD(t_h,is&0xfffff000L);
-            t_l = r-((t_h-(float)3.0)-s2);
+            t_l = r-((t_h-(float)3.0f)-s2);
         /* u+v = s*(1+...) */
             u = s_h*t_h;
             v = s_l*t_h+t_l*s;
@@ -243,7 +243,3 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570L =1/ln2 tail*/
         else SET_FLOAT_WORD(z,j);
         return s*z;
 }
-
-#ifndef AGON_WIDE
-double pow(double, double) __attribute__((alias("powf")));
-#endif

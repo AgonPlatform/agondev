@@ -5,6 +5,4 @@ long double sqrtl(long double x)
     return (Wide){.bits=f64_sqrt((Wide){.f=x}.bits)}.f;
 }
 
-#ifdef AGON_WIDE
 double sqrt(double) __attribute__((alias("sqrtl")));
-#endif

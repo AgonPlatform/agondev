@@ -16,7 +16,7 @@
 #include "fdlibm.h"
 
 
-static const float one = 1.0, half=0.5;
+static const float one = 1.0f, half=0.5f;
 
         float coshf(float x)
 {
@@ -57,7 +57,3 @@ static const float one = 1.0, half=0.5;
     /* |x| > overflowthresold, cosh(x) overflow */
         return __math_oflowf(0);
 }
-
-#ifndef AGON_WIDE
-double cosh(double) __attribute__((alias("coshf")));
-#endif

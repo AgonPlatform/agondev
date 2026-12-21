@@ -95,6 +95,4 @@ PORTABILITY
         }
 }
 
-#ifdef AGON_WIDE
 double tan(double) __attribute__((alias("tanl")));
-#endif

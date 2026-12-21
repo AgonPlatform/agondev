@@ -15,7 +15,7 @@
 
 #include "fdlibm.h"
 
-static const volatile float one=1.0, two=2.0, tiny = 1.0e-30;
+static const volatile float one=1.0f, two=2.0f, tiny = 1.0e-30f;
 
         float tanhf(float x)
 {
@@ -48,8 +48,3 @@ static const volatile float one=1.0, two=2.0, tiny = 1.0e-30;
         }
         return (jx>=0)? z: -z;
 }
-
-
-#ifndef AGON_WIDE
-double tanh(double) __attribute__((alias("tanhf")));
-#endif

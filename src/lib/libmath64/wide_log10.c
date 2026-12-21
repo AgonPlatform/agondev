@@ -80,6 +80,4 @@ static const long double zero   =  0.0;
         return  z+y*log10_2hi;
 }
 
-#ifdef AGON_WIDE
 double log10(double) __attribute__((alias("log10l")));
-#endif

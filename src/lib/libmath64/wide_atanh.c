@@ -57,6 +57,4 @@ static const long double zero = 0.0;
         if(hx>=0) return t; else return -t;
 }
 
-#ifdef AGON_WIDE
 double atanh(double) __attribute__((alias("atanhl")));
-#endif

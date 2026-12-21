@@ -16,6 +16,4 @@ long double frexpl(long double x, int * y)
     return v.f;
 }
 
-#ifdef AGON_WIDE
 double frexp(double, int *) __attribute__((alias("frexpl")));
-#endif

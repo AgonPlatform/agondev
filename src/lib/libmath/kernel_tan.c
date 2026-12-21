@@ -15,23 +15,23 @@
 
 #include "fdlibm.h"
 static const float
-one   =  1.0000000000e+00, /* 0x3f800000L */
-pio4  =  7.8539812565e-01, /* 0x3f490fdaL */
-pio4lo=  3.7748947079e-08, /* 0x33222168L */
+one   =  1.0000000000e+00f, /* 0x3f800000L */
+pio4  =  7.8539812565e-01f, /* 0x3f490fdaL */
+pio4lo=  3.7748947079e-08f, /* 0x33222168L */
 T[] =  {
-  3.3333334327e-01, /* 0x3eaaaaabL */
-  1.3333334029e-01, /* 0x3e088889L */
-  5.3968254477e-02, /* 0x3d5d0dd1L */
-  2.1869488060e-02, /* 0x3cb327a4L */
-  8.8632395491e-03, /* 0x3c11371fL */
-  3.5920790397e-03, /* 0x3b6b6916L */
-  1.4562094584e-03, /* 0x3abede48L */
-  5.8804126456e-04, /* 0x3a1a26c8L */
-  2.4646313977e-04, /* 0x398137b9L */
-  7.8179444245e-05, /* 0x38a3f445L */
-  7.1407252108e-05, /* 0x3895c07aL */
- -1.8558637748e-05, /* 0xb79bae5fL */
-  2.5907305826e-05, /* 0x37d95384L */
+  3.3333334327e-01f, /* 0x3eaaaaabL */
+  1.3333334029e-01f, /* 0x3e088889L */
+  5.3968254477e-02f, /* 0x3d5d0dd1L */
+  2.1869488060e-02f, /* 0x3cb327a4L */
+  8.8632395491e-03f, /* 0x3c11371fL */
+  3.5920790397e-03f, /* 0x3b6b6916L */
+  1.4562094584e-03f, /* 0x3abede48L */
+  5.8804126456e-04f, /* 0x3a1a26c8L */
+  2.4646313977e-04f, /* 0x398137b9L */
+  7.8179444245e-05f, /* 0x38a3f445L */
+  7.1407252108e-05f, /* 0x3895c07aL */
+ -1.8558637748e-05f, /* 0xb79bae5fL */
+  2.5907305826e-05f, /* 0x37d95384L */
 };
 
         float __kernel_tanf(float x, float y, int iy)
@@ -50,7 +50,7 @@ T[] =  {
             if(hx<0) {x = -x; y = -y;}
             z = pio4-x;
             w = pio4lo-y;
-            x = z+w; y = 0.0;
+            x = z+w; y = 0.0f;
         }
         z	=  x*x;
         w 	=  z*z;
@@ -66,7 +66,7 @@ T[] =  {
         w = x+r;
         if(ix>=0x3f2ca140L) {
             v = (float)iy;
-            return (float)(1-((hx>>30)&2))*(v-(float)2.0*(x-(w*w/(w+v)-r)));
+            return (float)(1-((hx>>30)&2))*(v-(float)2.0f*(x-(w*w/(w+v)-r)));
         }
         if(iy==1) return w;
         else {		/* if allow error up to 2 ulp,
@@ -78,10 +78,10 @@ T[] =  {
             GET_FLOAT_WORD(i,z);
             SET_FLOAT_WORD(z,i&0xfffff000L);
             v  = r-(z - x); 	/* z+v = r+x */
-            t = a  = -(float)1.0/w;	/* a = -1.0/w */
+            t = a  = -(float)1.0f/w;	/* a = -1.0/w */
             GET_FLOAT_WORD(i,t);
             SET_FLOAT_WORD(t,i&0xfffff000L);
-            s  = (float)1.0+t*z;
+            s  = (float)1.0f+t*z;
             return t+a*(s+t*v);
         }
 }

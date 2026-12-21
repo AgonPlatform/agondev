@@ -7,7 +7,3 @@ float rintf(float x)
     Value result = {.bits = f32_roundToInt(input.bits, softfloat_roundingMode, true)};
     return result.f;
 }
-
-#ifndef AGON_WIDE
-double rint(double) __attribute__((alias("rintf")));
-#endif

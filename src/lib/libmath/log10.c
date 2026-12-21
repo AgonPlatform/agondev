@@ -16,12 +16,12 @@
 #include "fdlibm.h"
 
 static const float
-two25      =  3.3554432000e+07, /* 0x4c000000L */
-ivln10     =  4.3429449201e-01, /* 0x3ede5bd9L */
-log10_2hi  =  3.0102920532e-01, /* 0x3e9a2080L */
-log10_2lo  =  7.9034151668e-07; /* 0x355427dbL */
+two25      =  3.3554432000e+07f, /* 0x4c000000L */
+ivln10     =  4.3429449201e-01f, /* 0x3ede5bd9L */
+log10_2hi  =  3.0102920532e-01f, /* 0x3e9a2080L */
+log10_2lo  =  7.9034151668e-07f; /* 0x355427dbL */
 
-static const float zero   =  0.0;
+static const float zero   =  0.0f;
 
         float log10f(float x)
 {
@@ -47,7 +47,3 @@ static const float zero   =  0.0;
         z  = y*log10_2lo + ivln10*logf(x);
         return  z+y*log10_2hi;
 }
-
-#ifndef AGON_WIDE
-double log10(double) __attribute__((alias("log10f")));
-#endif

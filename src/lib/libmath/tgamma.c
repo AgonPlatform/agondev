@@ -5,29 +5,25 @@
  *  http://oku.edu.mie-u.ac.jp/~okumura/algo/
 */
 
-#include <math.h>
+#include "fdlibm.h"
 #include <errno.h>
 
 float tgammaf(float x) { /* Gamma function */
-    if (x == 0.0) { /* Pole Error */
+    if (x == 0.0f) { /* Pole Error */
         errno = ERANGE;
-        return 1/x < 0 ? -HUGE_VAL : HUGE_VAL;
+        return 1/x < 0 ? -HUGE_VALF : HUGE_VALF;
     }
     if (x < 0) {
         int sign;
-	static float zero = 0.0;
+	static float zero = 0.0f;
         float i, f;
         f = modff(-x, &i);
-        if (f == 0.0) { /* Domain Error */
+        if (f == 0.0f) { /* Domain Error */
             errno = EDOM;
             return zero/zero;
         }
-        sign = (fmodf(i, 2.0) != 0.0) ? 1 : -1;
-        return sign * M_PI / (sinf(M_PI * f) * expf(lgammaf(1 - x)));
+        sign = (fmodf(i, 2.0f) != 0.0f) ? 1 : -1;
+        return sign * AGON_PI_F / (sinf(AGON_PI_F * f) * expf(lgammaf(1 - x)));
     }
     return expf(lgammaf(x));
 }
-
-#ifndef AGON_WIDE
-double tgamma(double) __attribute__((alias("tgammaf")));
-#endif

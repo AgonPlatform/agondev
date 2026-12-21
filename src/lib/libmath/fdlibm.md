@@ -9,14 +9,18 @@ This port selects the ANSI C binary32 paths (including the older float-only
 algorithms where newer implementations require binary64 intermediates).
 The private fdlibm.h supplies word access, classification, exceptions via
 SoftFloat arithmetic and kernel declarations. Integer bit operations use
-32-bit types and wide literals because Agon int has only 24 bits. The
-public double names alias the float implementations as required by the
-current ABI. Error paths return IEEE values without a separate errno layer.
+32-bit types and wide literals because Agon int has only 24 bits.
+All sources use the standard Agondev ABI with 32-bit `float` and 64-bit
+`double`. Use `f` suffixes on floating-point constants and single-precision
+math functions to avoid widening intermediate results. The second argument
+of `nexttowardf` retains its required `long double` precision.
+
+Error paths return IEEE values without a separate errno layer.
 Large trigonometric inputs pull in the two-stage pi/2 reduction kernels.
 
 ## Binary64 companion
 
-The math64 directory uses the corresponding Newlib binary64 sources at
+The libmath64 directory uses the corresponding Newlib binary64 sources at
 the same revision. The source notices cover both widths. These files
 compile with 64-bit double literals by default, use long double entry
 points, and export unsuffixed aliases in libagon.a. The eZ80 port

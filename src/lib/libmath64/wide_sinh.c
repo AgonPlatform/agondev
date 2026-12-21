@@ -72,6 +72,4 @@ static const long double one = 1.0, shuge = 1.0e307;
         return x*shuge;
 }
 
-#ifdef AGON_WIDE
 double sinh(double) __attribute__((alias("sinhl")));
-#endif

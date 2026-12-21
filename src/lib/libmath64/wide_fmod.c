@@ -126,6 +126,4 @@ static const long double one = 1.0, Zero[] = {0.0, -0.0,};
         return x;               /* exact output */
 }
 
-#ifdef AGON_WIDE
 double fmod(double, double) __attribute__((alias("fmodl")));
-#endif

@@ -193,6 +193,4 @@ static const long double zero = 0.0;
                  return k*ln2_hi-((hfsq-(s*(hfsq+R)+(k*ln2_lo+c)))-f);
 }
 
-#ifdef AGON_WIDE
 double log1p(double) __attribute__((alias("log1pl")));
-#endif

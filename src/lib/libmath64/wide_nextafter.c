@@ -11,11 +11,7 @@ long double nextafterl(long double x, long double y)
     return v.f;
 }
 
-#ifdef AGON_WIDE
 double nextafter(double, double) __attribute__((alias("nextafterl")));
-#endif
 
 long double nexttowardl(long double,long double) __attribute__((alias("nextafterl")));
-#ifdef AGON_WIDE
 double nexttoward(double,long double) __attribute__((alias("nextafterl")));
-#endif

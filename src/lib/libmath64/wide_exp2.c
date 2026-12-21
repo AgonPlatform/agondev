@@ -6,6 +6,4 @@ long double exp2l(long double x)
     return powl(2,x);
 }
 
-#ifdef AGON_WIDE
 double exp2(double) __attribute__((alias("exp2l")));
-#endif

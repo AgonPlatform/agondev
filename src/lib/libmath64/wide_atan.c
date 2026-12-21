@@ -147,6 +147,4 @@ huge   = 1.0e300;
         }
 }
 
-#ifdef AGON_WIDE
 double atan(double) __attribute__((alias("atanl")));
-#endif

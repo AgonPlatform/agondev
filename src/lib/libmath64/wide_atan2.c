@@ -117,6 +117,4 @@ pi_lo   = 1.2246467991473531772E-16; /* 0x3CA1A626, 0x33145C07 */
         }
 }
 
-#ifdef AGON_WIDE
 double atan2(double, double) __attribute__((alias("atan2l")));
-#endif

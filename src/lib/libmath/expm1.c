@@ -17,18 +17,18 @@
 
 
 static const float
-one		= 1.0,
-huge		= 1.0e+30,
-tiny		= 1.0e-30,
-ln2_hi		= 6.9313812256e-01,/* 0x3f317180L */
-ln2_lo		= 9.0580006145e-06,/* 0x3717f7d1L */
-invln2		= 1.4426950216e+00,/* 0x3fb8aa3bL */
+one		= 1.0f,
+huge		= 1.0e+30f,
+tiny		= 1.0e-30f,
+ln2_hi		= 6.9313812256e-01f,/* 0x3f317180L */
+ln2_lo		= 9.0580006145e-06f,/* 0x3717f7d1L */
+invln2		= 1.4426950216e+00f,/* 0x3fb8aa3bL */
         /* scaled coefficients related to expm1 */
-Q1  =  -3.3333335072e-02, /* 0xbd088889L */
-Q2  =   1.5873016091e-03, /* 0x3ad00d01L */
-Q3  =  -7.9365076090e-05, /* 0xb8a670cdL */
-Q4  =   4.0082177293e-06, /* 0x36867e54L */
-Q5  =  -2.0109921195e-07; /* 0xb457edbbL */
+Q1  =  -3.3333335072e-02f, /* 0xbd088889L */
+Q2  =   1.5873016091e-03f, /* 0x3ad00d01L */
+Q3  =  -7.9365076090e-05f, /* 0xb8a670cdL */
+Q4  =   4.0082177293e-06f, /* 0x36867e54L */
+Q5  =  -2.0109921195e-07f; /* 0xb457edbbL */
 
         float expm1f(float x)
 {
@@ -46,11 +46,11 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbbL */
             if(FLT_UWORD_IS_NAN(hx))
                 return x+x;
             if(FLT_UWORD_IS_INFINITE(hx))
-                return (xsb==0)? x:-1.0;/* exp(+-inf)={inf,-1} */
+                return (xsb==0)? x:-1.0f;/* exp(+-inf)={inf,-1} */
             if(xsb == 0 && hx > FLT_UWORD_LOG_MAX) /* if x>=o_threshold */
                 return __math_oflowf (0); /* overflow */
             if(xsb!=0) { /* x < -27*ln2, return -1.0 with inexact */
-                if(x+tiny<(float)0.0)	/* raise inexact */
+                if(x+tiny<(float)0.0f)	/* raise inexact */
                 return tiny-one;	/* return -1 */
             }
         }
@@ -63,7 +63,7 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbbL */
                 else
                     {hi = x + ln2_hi; lo = -ln2_lo;  k = -1;}
             } else {
-                k  = invln2*x+((xsb==0)?(float)0.5:(float)-0.5);
+                k  = invln2*x+((xsb==0)?(float)0.5f:(float)-0.5f);
                 t  = k;
                 hi = x - t*ln2_hi;	/* t*ln2_hi is exact here */
                 lo = t*ln2_lo;
@@ -78,19 +78,19 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbbL */
         else k = 0;
 
     /* x is now in primary range */
-        hfx = (float)0.5*x;
+        hfx = (float)0.5f*x;
         hxs = x*hfx;
         r1 = one+hxs*(Q1+hxs*(Q2+hxs*(Q3+hxs*(Q4+hxs*Q5))));
-        t  = (float)3.0-r1*hfx;
-        e  = hxs*((r1-t)/((float)6.0 - x*t));
+        t  = (float)3.0f-r1*hfx;
+        e  = hxs*((r1-t)/((float)6.0f - x*t));
         if(k==0) return x - (x*e-hxs);		/* c is 0 */
         else {
             e  = (x*(e-c)-c);
             e -= hxs;
-            if(k== -1) return (float)0.5*(x-e)-(float)0.5;
+            if(k== -1) return (float)0.5f*(x-e)-(float)0.5f;
            if(k==1) {
-                if(x < (float)-0.25) return -(float)2.0*(e-(x+(float)0.5));
-                else 	      return  one+(float)2.0*(x-e);
+                if(x < (float)-0.25f) return -(float)2.0f*(e-(x+(float)0.5f));
+                else 	      return  one+(float)2.0f*(x-e);
            }
             if (k <= -2 || k>56) {   /* suffice to return exp(x)-1 */
                 int32_t i;
@@ -117,8 +117,3 @@ Q5  =  -2.0109921195e-07; /* 0xb457edbbL */
         }
         return y;
 }
-
-
-#ifndef AGON_WIDE
-double expm1(double) __attribute__((alias("expm1f")));
-#endif

@@ -8,6 +8,4 @@ long double fmaxl(long double x, long double y)
     return x>y ? x : y;
 }
 
-#ifdef AGON_WIDE
 double fmax(double, double) __attribute__((alias("fmaxl")));
-#endif

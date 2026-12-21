@@ -23,24 +23,24 @@
    exponent offsets and the quadrant fit in Agon native 24-bit int. */
 
 static const float PIo2[] = {
-  1.5703125000e+00, /* 0x3fc90000L */
-  4.5776367188e-04, /* 0x39f00000L */
-  2.5987625122e-05, /* 0x37da0000L */
-  7.5437128544e-08, /* 0x33a20000L */
-  6.0026650317e-11, /* 0x2e840000L */
-  7.3896444519e-13, /* 0x2b500000L */
-  5.3845816694e-15, /* 0x27c20000L */
-  5.6378512969e-18, /* 0x22d00000L */
-  8.3009228831e-20, /* 0x1fc40000L */
-  3.2756352257e-22, /* 0x1bc60000L */
-  6.3331015649e-25, /* 0x17440000L */
+  1.5703125000e+00f, /* 0x3fc90000L */
+  4.5776367188e-04f, /* 0x39f00000L */
+  2.5987625122e-05f, /* 0x37da0000L */
+  7.5437128544e-08f, /* 0x33a20000L */
+  6.0026650317e-11f, /* 0x2e840000L */
+  7.3896444519e-13f, /* 0x2b500000L */
+  5.3845816694e-15f, /* 0x27c20000L */
+  5.6378512969e-18f, /* 0x22d00000L */
+  8.3009228831e-20f, /* 0x1fc40000L */
+  3.2756352257e-22f, /* 0x1bc60000L */
+  6.3331015649e-25f, /* 0x17440000L */
 };
 
 static const float
-zero   = 0.0,
-one    = 1.0,
-two8   =  2.5600000000e+02, /* 0x43800000L */
-twon8  =  3.9062500000e-03; /* 0x3b800000L */
+zero   = 0.0f,
+one    = 1.0f,
+two8   =  2.5600000000e+02f, /* 0x43800000L */
+twon8  =  3.9062500000e-03f; /* 0x3b800000L */
 
         int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, const uint8_t *ipio2)
 {
@@ -63,7 +63,7 @@ twon8  =  3.9062500000e-03; /* 0x3b800000L */
 
     /* compute q[0],q[1],...q[jk] */
         for (i=0;i<=jk;i++) {
-            for(j=0,fw=0.0;j<=jx;j++) fw += x[j]*f[jx+i-j];
+            for(j=0,fw=0.0f;j<=jx;j++) fw += x[j]*f[jx+i-j];
             q[i] = fw;
         }
 
@@ -78,7 +78,7 @@ recompute:
 
     /* compute n */
         z  = scalbnf(z,(int)q0);	/* actual value of z */
-        z -= (float)8.0*floorf(z*(float)0.125);	/* trim off integer >= 8 */
+        z -= (float)8.0f*floorf(z*(float)0.125f);	/* trim off integer >= 8 */
         n  = (int32_t) z;
         z -= (float)n;
         ih = 0;
@@ -88,7 +88,7 @@ recompute:
             ih = iq[jz-1]>>(7-q0);
         }
         else if(q0==0) ih = iq[jz-1]>>7;
-        else if(z>=(float)0.5) ih=2;
+        else if(z>=(float)0.5f) ih=2;
 
         if(ih>0) {	/* q > 0.5 */
             n += 1; carry = 0;
@@ -123,7 +123,7 @@ recompute:
 
                 for(i=jz+1;i<=jz+k;i++) {   /* add q[jz+1] to q[jz+k] */
                     f[jx+i] = (float) ipio2[jv+i];
-                    for(j=0,fw=0.0;j<=jx;j++) fw += x[j]*f[jx+i-j];
+                    for(j=0,fw=0.0f;j<=jx;j++) fw += x[j]*f[jx+i-j];
                     q[i] = fw;
                 }
                 jz += k;
@@ -132,7 +132,7 @@ recompute:
         }
 
     /* chop off zero terms */
-        if(z==(float)0.0) {
+        if(z==(float)0.0f) {
             jz -= 1; q0 -= 8;
             while(iq[jz]==0) { jz--; q0-=8;}
         } else { /* break z into 8-bit if necessary */
@@ -153,12 +153,12 @@ recompute:
 
     /* compute PIo2[0,...,jp]*q[jz,...,0] */
         for(i=jz;i>=0;i--) {
-            for(fw=0.0,k=0;k<=jp&&k<=jz-i;k++) fw += PIo2[k]*q[i+k];
+            for(fw=0.0f,k=0;k<=jp&&k<=jz-i;k++) fw += PIo2[k]*q[i+k];
             fq[jz-i] = fw;
         }
 
     /* compress fq[] into y[] */
-        fw = 0.0;
+        fw = 0.0f;
         for (i=jz;i>=0;i--) fw += fq[i];
         y[0] = (ih==0)? fw: -fw;
         fw = fq[0]-fw;

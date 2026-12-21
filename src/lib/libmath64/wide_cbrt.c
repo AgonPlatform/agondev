@@ -100,6 +100,4 @@ G =  3.57142857142857150787e-01; /* 5/14      = 0x3FD6DB6D, 0xB6DB6DB7 */
         return(t);
 }
 
-#ifdef AGON_WIDE
 double cbrt(double) __attribute__((alias("cbrtl")));
-#endif

@@ -7,7 +7,3 @@ float nearbyintf(float x)
     Value result = {.bits = f32_roundToInt(input.bits, softfloat_roundingMode, false)};
     return result.f;
 }
-
-#ifndef AGON_WIDE
-double nearbyint(double) __attribute__((alias("nearbyintf")));
-#endif

@@ -11,7 +11,3 @@ float nextafterf(float x, float y)
     else --v.u;
     return v.f;
 }
-
-#ifndef AGON_WIDE
-double nextafter(double, double) __attribute__((alias("nextafterf")));
-#endif
