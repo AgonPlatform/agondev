@@ -8,9 +8,9 @@
 ; Called by malloc to obtain more memory from the heap
 
 _sbrk:
-    pop de                  ; pop return address into DE
-    ex (sp), hl             ; HL = size argument, return addr back on stack
-    push de                 ; restore return addr
+    ld iy, 0
+    add iy, sp
+    ld hl, (iy+3)           ; preserve caller's size argument
 
     ld  de, (__sbrkbase)    ; DE = current heap top
     add hl, de              ; HL = new heap top = old + size
@@ -18,7 +18,9 @@ _sbrk:
 
     ld  bc, ___heaptop      ; BC = absolute address of heap limit
     sbc hl, bc              ; compare HL - BC
-    jp  nc, .fail           ; if HL >= BC, fail
+    jr  z, .fits
+    jp  nc, .fail           ; exclusive limit allows exact fit
+.fits:
     add hl, bc              ; restore HL = new heap top
 
     ld  (__sbrkbase), hl    ; update heap top

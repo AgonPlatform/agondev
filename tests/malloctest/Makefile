@@ -14,3 +14,6 @@ LDHAS_EXIT_HANDLER = 0
 #
 include $(shell agondev-config --makefile)
 
+
+# Exercise the library calls even for constant sizes and failure cases.
+CFLAGS += -fno-builtin

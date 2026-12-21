@@ -1,93 +1,115 @@
-	.section	.text,"ax",@progbits
-	.assume	adl = 1
-	.section	.text,"ax",@progbits
-	.global	_malloc
+    .assume adl=1
+    .section .text
+    .global _malloc, __alloc_size
+    .extern _sbrk
+
+; HL payload -> BC total (including 3-byte header), carry on overflow.
+; Even a zero-length request reserves room for a free-list link.
+__alloc_size:
+    ld bc, 3
+    add hl, bc
+    ret c
+    ld bc, 6
+    or a
+    sbc hl, bc
+    jr nc, .normal
+    or a
+    ret
+.normal:
+    add hl, bc
+    push hl
+    pop bc
+    ret
+
+; First fit. IX points to the predecessor, IY to the candidate.
+; Links are header addresses, stored at offset 3 only while free.
 _malloc:
-	ld	hl, -6
-	call	__frameset
-	ld	hl, (ix + 6)
-	ld	de, 6
-	ld	bc, 0
-	push	hl
-	pop	iy
-	add	iy, de
-	ld	de, -6
-	or	a, a
-	sbc	hl, de
-	jr	nc, BB0_10
-	lea	hl, iy+0
-	ld	iy, __alloc_base
-	ld	(ix - 3), hl
-BB0_2:
-	lea	de, iy+0
-	ld	iy, (iy)
-	lea	hl, iy+0
-	add	hl, bc
-	or	a, a
-	sbc	hl, bc
-	jr	z, BB0_6
-	ld	(ix - 6), de
-	ld	bc, (iy + 3)
-	push	bc
-	pop	hl
-	ld	de, (ix - 3)
-	or	a, a
-	sbc	hl, de
-	ld	de, 12
-	jr	c, BB0_2
-	ld	hl, (ix + 6)
-	add	hl, de
-	or	a, a
-	sbc	hl, bc
-	jr	nc, BB0_8
-	push	bc
-	pop	hl
-	ld	bc, (ix - 3)
-	or	a, a
-	sbc	hl, bc
-	push	hl
-	pop	de
-	ld	(iy + 3), de
-	add	iy, de
-	ld	(iy + 3), bc
-	jr	BB0_9
-BB0_6:
-	ld	hl, (ix - 3)
-	push	hl
-	call	_sbrk
-	push	hl
-	pop	iy
-	pop	hl
-	lea	hl, iy+0
-	add	hl, bc
-	or	a, a
-	sbc	hl, bc
-	ld	bc, 0
-	jr	z, BB0_10
-	ld	hl, (ix - 3)
-	ld	(iy + 3), hl
-	jr	BB0_9
-BB0_8:
-	ld	de, (iy)
-	ld	hl, (ix - 6)
-	ld	(hl), de
-BB0_9:
-	lea	bc, iy + 6
-BB0_10:
-	push	bc
-	pop	hl
-	ld	sp, ix
-	pop	ix
-	ret
-	.section	.text,"ax",@progbits
+    push ix
+    ld ix, 0
+    add ix, sp
+    ld hl, (ix+6)
+    call __alloc_size
+    jr c, .fail
+    ld ix, __alloc_base
+    ld iy, (ix+3)
+    lea hl, iy+0
+    add hl, bc
+    or a
+    sbc hl, bc
+    jr z, .extend
+    ; After an unsuccessful scan, all free blocks are smaller than
+    ; the missed total. Store its negative so ADD tests >= with carry.
+    ; Zero disables the shortcut. Allocating can only shrink the list.
+    ld hl, (__alloc_miss)
+    add hl, bc
+    jr c, .extend
+    jr .candidate
+.scan:
+    ld iy, (ix+3)
+    lea hl, iy+0
+    add hl, bc
+    or a
+    sbc hl, bc
+    jr z, .miss
+.candidate:
+    ld hl, (iy+0)
+    or a
+    sbc hl, bc
+    jr nc, .fit
+    lea ix, iy+0
+    jr .scan
+.fit:
+    ld de, 6
+    sbc hl, de
+    jr c, .whole
+    add hl, de
+    ld (iy+0), hl
+    ; Split from the high end so the predecessor link stays valid.
+    push hl
+    pop de
+    add iy, de
+    ld (iy+0), bc
+    jr .done
+.whole:
+    ld hl, 0
+    ld (__alloc_tail), hl    ; removed node may be the cached tail
+    ld hl, (iy+3)
+    ld (ix+3), hl
+.done:
+    lea hl, iy+3
+    pop ix
+    ret
+.miss:
+    ; IX is the last free block. HL is zero and carry is clear.
+    ld (__alloc_tail), ix
+    sbc hl, bc
+    ld (__alloc_miss), hl
+.extend:
+    push bc
+    call _sbrk
+    pop bc
+    ld de, 0
+    or a
+    sbc hl, de
+    jr z, .fail
+    ld (hl), bc
+    inc hl
+    inc hl
+    inc hl
+    pop ix
+    ret
+.fail:
+    ld hl, 0
+    pop ix
+    ret
 
-	.section	.bss,"aw",@nobits
-	.global	__alloc_base
+    .section .bss,"aw",@nobits
+    .global __alloc_base
 __alloc_base:
-	ds	6
-
-	.ident	"clang version 15.0.0 (https://github.com/jacobly0/llvm-project 5f8512f22751066573aa48ac848a6d2195838ac3)"
-	.extern	__Unwind_SjLj_Register
-	.extern	__Unwind_SjLj_Unregister
-	.extern	__frameset
-	.extern	_sbrk
+    ds 6                     ; sentinel, size zero
+    .global __alloc_miss
+__alloc_miss:
+    ds 3
+    .global __alloc_tail
+__alloc_tail:
+    ds 3

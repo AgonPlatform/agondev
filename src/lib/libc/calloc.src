@@ -1,32 +1,78 @@
-	.assume	adl=1
-	.section	.text
-	.global	_calloc
-	.type	_calloc, @function
+    .assume adl=1
+    .section .text
+    .global _calloc
+    .extern _malloc, _memset
 
-; void *calloc(size_t nmemb, size_t size)
 _calloc:
-	pop	de
-	pop	bc
-	ex	(sp), hl
-	push	bc
-	push	de
-	call	__imulu
-	push	hl
-	push	hl
-	call	_malloc
-	pop	de
-	add	hl, de
-	xor	a, a
-	sbc	hl, de
-	ld	e, a
-	push	de
-	push	hl
-	call	nz, _memset
-	pop	de
-	pop	de
-	pop	de
-	ret
-
-	.extern	__imulu
-	.extern	_malloc
-	.extern	_memset
+    ld iy, 0
+    add iy, sp
+    ; Both factors fit in a byte: MLT gives the exact 16-bit product.
+    ld a, (iy+4)
+    or (iy+5)
+    or (iy+7)
+    or (iy+8)
+    jr nz, .wide
+    ld hl, 0
+    ld h, (iy+3)
+    ld l, (iy+6)
+    mlt hl
+    jr .allocate
+.wide:
+    ld de, (iy+3)
+    ld bc, (iy+6)
+    ; Handle wide factors paired with zero or one in either order.
+    ld hl, 1
+    or a
+    sbc hl, de
+    jr z, .use_size
+    jr nc, .zero
+    ld hl, 1
+    or a
+    sbc hl, bc
+    jr c, .multiply
+    jr nz, .zero
+    ex de, hl
+    jr .allocate
+.use_size:
+    push bc
+    pop hl
+    jr .allocate
+.zero:
+    ld hl, 0
+    jr .allocate
+.multiply:
+    ; Process count MSB first. Both doubling and adding must fit.
+    ld hl, 0
+    ld a, 24
+.bit:
+    add hl, hl
+    jr c, .overflow
+    ex de, hl
+    add hl, hl
+    ex de, hl
+    jr nc, .next
+    add hl, bc
+    jr c, .overflow
+.next:
+    dec a
+    jr nz, .bit
+.allocate:
+    push hl
+    push hl
+    call _malloc
+    pop de
+    ld bc, 0
+    or a
+    sbc hl, bc
+    jr z, .done
+    push bc
+    push hl
+    call _memset
+    pop de
+    pop de
+.done:
+    pop de
+    ret
+.overflow:
+    ld hl, 0
+    ret

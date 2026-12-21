@@ -1,104 +1,151 @@
-	.section	.text,"ax",@progbits
-	.assume	adl = 1
-	.section	.text,"ax",@progbits
-	.global	_free
-_free:
-	ld	hl, -12
-	call	__frameset
-	ld	hl, (ix + 6)
-	add	hl, bc
-	or	a, a
-	sbc	hl, bc
-	jp	z, BB0_10
-	push	hl
-	pop	iy
-	ld	de, __alloc_base
-	lea	hl, iy - 6
-	ld	(ix - 3), hl
-	ld	bc, (ix - 3)
-BB0_2:
-	push	de
-	pop	iy
-	ld	(ix - 6), iy
-	ld	hl, (iy)
-	push	hl
-	pop	de
-	add	hl, bc
-	or	a, a
-	sbc	hl, bc
-	jr	z, BB0_4
-	push	de
-	pop	hl
-	or	a, a
-	sbc	hl, bc
-	jr	c, BB0_2
-BB0_4:
-	ld	iy, (ix + 6)
-	ld	bc, (iy - 3)
-	ld	hl, (ix - 3)
-	ld	(ix - 12), bc
-	add	hl, bc
-	ld	(ix - 9), hl
-	push	de
-	pop	hl
-	ld	bc, (ix - 9)
-	or	a, a
-	sbc	hl, bc
-	jr	nz, BB0_6
-	push	de
-	pop	iy
-	ld	hl, (iy + 3)
-	ld	bc, (ix - 12)
-	add	hl, bc
-	ld	iy, (ix + 6)
-	ld	(ix - 9), hl
-	ld	(iy - 3), hl
-	ld	hl, (ix - 6)
-	push	hl
-	pop	de
-	ld	hl, (hl)
-	ld	hl, (hl)
-	jr	BB0_7
-BB0_6:
-	ld	hl, (ix - 12)
-	ld	(ix - 9), hl
-	ex	de, hl
-	ld	de, (ix - 6)
-BB0_7:
-	ld	iy, (ix + 6)
-	ld	(iy - 6), hl
-	push	de
-	pop	iy
-	ld	de, (iy + 3)
-	lea	bc, iy+0
-	ld	(ix - 6), de
-	add	iy, de
-	lea	hl, iy+0
-	ld	de, (ix - 3)
-	or	a, a
-	sbc	hl, de
-	push	bc
-	pop	iy
-	jr	nz, BB0_9
-	ld	hl, (ix - 9)
-	ld	de, (ix - 6)
-	add	hl, de
-	ld	(iy + 3), hl
-	lea	hl, iy+0
-	ld	iy, (ix + 6)
-	ld	de, (iy - 6)
-	push	hl
-	pop	iy
-BB0_9:
-	ld	(iy), de
-BB0_10:
-	ld	sp, ix
-	pop	ix
-	ret
-	.section	.text,"ax",@progbits
+    .assume adl=1
+    .section .text
+    .global _free
+    .extern __alloc_base, __sbrkbase, __alloc_miss, __alloc_tail
 
-	.ident	"clang version 15.0.0 (https://github.com/jacobly0/llvm-project 5f8512f22751066573aa48ac848a6d2195838ac3)"
-	.extern	__Unwind_SjLj_Register
-	.extern	__Unwind_SjLj_Unregister
-	.extern	__frameset
-	.extern	__alloc_base
+; IX is the preceding free block. Keep its predecessor on the
+; stack so trimming a merged tail never requires a second scan.
+_free:
+    push ix
+    ld ix, 0
+    add ix, sp
+    ld hl, (ix+6)
+    ld de, 0
+    or a
+    sbc hl, de
+    jp z, .return
+    ld (__alloc_miss), de    ; insertion or merging may enable a prior miss
+    dec hl
+    dec hl
+    dec hl
+    push hl
+    pop iy
+    lea de, iy+0
+    ; A strict gap after the cached tail rules out either merge.
+    ; Adjacent blocks still need the predecessor for trimming.
+    ld hl, (__alloc_tail)
+    ld bc, 0
+    or a
+    sbc hl, bc
+    jr z, .head
+    ld ix, (__alloc_tail)
+    ld bc, (ix+0)
+    add hl, bc
+    or a
+    sbc hl, de
+    jr c, .gap
+    jr nz, .head
+    ; Adjacent to the last node. A merge away from the heap break
+    ; leaves its links intact. Trimming still needs the predecessor.
+    ld hl, (iy+0)
+    add hl, de
+    ld bc, (__sbrkbase)
+    or a
+    sbc hl, bc
+    jr z, .head
+    ld hl, (iy+0)
+    ld bc, (ix+0)
+    add hl, bc
+    ld (ix+0), hl
+    pop ix
+    ret
+.gap:
+    ld hl, (iy+0)
+    add hl, de
+    ld bc, (__sbrkbase)
+    or a
+    sbc hl, bc
+    jr nz, .append
+    ld (__sbrkbase), iy
+    pop ix
+    ret
+.append:
+    ld hl, 0
+    ld (iy+3), hl
+    ld (ix+3), de
+    ld (__alloc_tail), iy
+    pop ix
+    ret
+.head:
+    ld ix, __alloc_base
+    lea bc, ix+0
+.scan:
+    ld hl, (ix+3)
+    add hl, de
+    or a
+    sbc hl, de
+    jr z, .insert
+    sbc hl, de
+    jr nc, .insert
+    lea bc, ix+0
+    ld ix, (ix+3)
+    jr .scan
+.insert:
+    push bc                  ; save predecessor only once per scan
+    ld bc, (iy+0)
+    lea hl, iy+0
+    add hl, bc
+    ld de, (ix+3)
+    or a
+    sbc hl, de
+    jr nz, .link
+    ; Absorb the successor. It may have been the cached tail.
+    ld (__alloc_tail), hl    ; HL = 0
+    push de
+    pop hl
+    ld de, (hl)
+    push de
+    pop hl
+    add hl, bc
+    ld (iy+0), hl
+    ld hl, (ix+3)
+    inc hl
+    inc hl
+    inc hl
+    ld de, (hl)
+.link:
+    ld (iy+3), de
+    lea de, iy+0
+    ld hl, (ix+0)
+    lea bc, ix+0
+    add hl, bc
+    or a
+    sbc hl, de
+    jr nz, .separate
+    ld hl, (iy+0)
+    ld bc, (ix+0)
+    add hl, bc
+    ld (ix+0), hl
+    ld de, (iy+3)
+    ld (ix+3), de
+    lea iy, ix+0
+    pop ix
+    jr .trim
+.separate:
+    pop bc
+    ld (ix+3), de
+.trim:
+    lea hl, iy+0
+    ld bc, (iy+0)
+    add hl, bc
+    ld de, (__sbrkbase)
+    or a
+    sbc hl, de
+    jr z, .release
+    ld hl, (iy+3)
+    ld bc, 0
+    or a
+    sbc hl, bc
+    jr nz, .return
+    ld (__alloc_tail), iy
+    jr .return
+.release:
+    ; IX is now the last node or the permanent sentinel. The sentinel
+    ; has size zero and cannot merge with a heap block.
+    ld (__alloc_tail), ix
+    ld (__sbrkbase), iy
+    ld hl, (iy+3)
+    ld (ix+3), hl
+.return:
+    pop ix
+    ret

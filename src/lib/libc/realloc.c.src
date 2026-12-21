@@ -1,75 +1,136 @@
-	.section	.text,"ax",@progbits
-	.assume	adl = 1
-	.section	.text,"ax",@progbits
-	.global	_realloc
-_realloc:
-	ld	hl, -3
-	call	__frameset
-	ld	iy, (ix + 6)
-	lea	hl, iy+0
-	add	hl, bc
-	or	a, a
-	sbc	hl, bc
-	jr	nz, BB0_2
-	ld	hl, (ix + 9)
-	push	hl
-	call	_malloc
-	push	hl
-	pop	bc
-	jr	BB0_6
-BB0_2:
-	ld	de, 6
-	ld	hl, (iy - 3)
-	lea	bc, iy+0
-	ld	iy, (ix + 9)
-	add	iy, de
-	lea	de, iy+0
-	or	a, a
-	sbc	hl, de
-	jr	nc, BB0_7
-	ld	hl, (ix + 9)
-	push	hl
-	call	_malloc
-	push	hl
-	pop	de
-	pop	hl
-	push	de
-	pop	hl
-	add	hl, bc
-	or	a, a
-	sbc	hl, bc
-	jr	nz, BB0_5
-	ld	bc, 0
-	jr	BB0_7
-BB0_5:
-	ld	hl, (ix + 9)
-	push	hl
-	ld	hl, (ix + 6)
-	push	hl
-	push	de
-	ld	(ix - 3), de
-	call	_memcpy
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix + 6)
-	push	hl
-	call	_free
-	ld	bc, (ix - 3)
-BB0_6:
-	pop	hl
-BB0_7:
-	push	bc
-	pop	hl
-	ld	sp, ix
-	pop	ix
-	ret
-	.section	.text,"ax",@progbits
+    .assume adl=1
+    .section .text
+    .global _realloc
+    .extern __alloc_tail, _malloc, _free, _memcpy, _sbrk
+    .extern __alloc_base, __alloc_size, __sbrkbase
 
-	.ident	"clang version 15.0.0 (https://github.com/jacobly0/llvm-project 5f8512f22751066573aa48ac848a6d2195838ac3)"
-	.extern	__Unwind_SjLj_Register
-	.extern	__Unwind_SjLj_Unregister
-	.extern	__frameset
-	.extern	_malloc
-	.extern	_free
-	.extern	_memcpy
+_realloc:
+    push ix
+    ld ix, 0
+    add ix, sp
+    ld hl, (ix+6)
+    ld de, 0
+    or a
+    sbc hl, de
+    jr nz, .resize
+    ld hl, (ix+9)
+    push hl
+    call _malloc
+    jr .exit
+.resize:
+    ld hl, (ix+9)
+    call __alloc_size
+    jr c, .fail
+    push bc                  ; ix-3 = requested total
+    ld iy, (ix+6)
+    ld hl, (iy-3)
+    or a
+    sbc hl, bc
+    jr c, .grow
+; HL = surplus. Return a usable tail via free, including at the break.
+.split:
+    ld de, 6
+    or a
+    sbc hl, de
+    jr c, .same
+    add hl, de
+    ld iy, (ix+6)
+    ld bc, (ix-3)
+    ld (iy-3), bc
+    add iy, bc
+    ld (iy-3), hl
+    push iy
+    call _free
+.same:
+    ld hl, (ix+6)
+.exit:
+    ld sp, ix
+    pop ix
+    ret
+.fail:
+    ld hl, 0
+    jr .exit
+.grow:
+    ld de, (iy-3)
+    ld hl, (ix-3)
+    or a
+    sbc hl, de
+    push hl
+    pop bc                   ; extra bytes
+    add iy, de
+    lea de, iy-3             ; old end
+    ld hl, (__sbrkbase)
+    or a
+    sbc hl, de
+    jr nz, .search
+    push bc
+    call _sbrk
+    pop bc
+    ld de, 0
+    or a
+    sbc hl, de
+    jr z, .move
+    ld iy, (ix+6)
+    ld hl, (ix-3)
+    ld (iy-3), hl
+    jr .same
+.search:
+    ld iy, __alloc_base
+.scan:
+    ld hl, (iy+3)
+    add hl, bc
+    or a
+    sbc hl, bc
+    jr z, .move
+    sbc hl, de
+    jr z, .adjacent
+    jr nc, .move
+    ld iy, (iy+3)
+    jr .scan
+.adjacent:
+    push de
+    pop hl
+    ld hl, (hl)
+    or a
+    sbc hl, bc
+    jr c, .move
+    push hl                  ; surplus after growth
+    ld hl, (iy+3)
+    inc hl
+    inc hl
+    inc hl
+    ld de, (hl)
+    ld (iy+3), de
+    ld hl, 0
+    ld (__alloc_tail), hl    ; adjacent block unlinked
+    pop hl
+    ld iy, (ix+6)
+    ld bc, (ix-3)
+    push hl
+    add hl, bc
+    ld (iy-3), hl
+    pop hl
+    jp .split
+.move:
+    ld hl, (ix+9)
+    push hl
+    call _malloc
+    pop de
+    ld bc, 0
+    or a
+    sbc hl, bc
+    jp z, .exit
+    ld (ix-3), hl
+    ld iy, (ix+6)
+    ld bc, (iy-3)
+    dec bc
+    dec bc
+    dec bc
+    push bc
+    push iy
+    push hl
+    call _memcpy
+    pop de
+    call _free               ; source is still on stack
+    ld hl, (ix-3)
+    jp .exit
